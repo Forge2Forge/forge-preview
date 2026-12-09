@@ -394,7 +394,16 @@ body{padding-top:26px}
 .pv-card{padding:1.2rem 1.2rem 1.3rem;display:flex;flex-direction:column;gap:.45rem}
 .pv-card b{font-family:Cinzel,serif;font-size:1.05rem;color:#ffd27a}
 .pv-card span{color:var(--muted);font-size:.95rem;line-height:1.45}
-.pv-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.pv-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;justify-content:center}
+.pv-big{font-size:1.15rem;padding:1.05rem 2rem}
+.pv-small{text-align:center;color:var(--muted);font-size:.9rem;margin-top:1rem}
+.pv-small a{color:var(--flame)}
+.pv-h-link{text-decoration:none;color:inherit;display:inline-block}
+.pv-h-link:hover h2{filter:brightness(1.15)}
+a.pv-card{text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+a.pv-card:hover{transform:translateY(-3px)}
+.pv-hero-forge{border-color:rgba(255,166,43,.6)!important;color:#ffd27a!important}
+#start-a-forge{padding-top:80px}
 @media (max-width:900px){.pv-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.pv-grid{grid-template-columns:1fr}}
 .pv-fbk{position:fixed;z-index:80;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));height:42px;padding:0 15px;border-radius:21px;
@@ -454,6 +463,7 @@ body{padding-top:26px}
     <div class="cta-row">
       <a class="btn btn-fire" href="#latest">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Watch Episodes</a>
+      <a class="btn btn-steel pv-hero-forge" href="forge/">&#128293; Start or Join a Forge</a>
       <button class="btn btn-steel get-app" type="button"><svg viewBox="0 0 24 24"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v14h10V4zm5 15.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>Get the App</button>
       <button class="btn btn-steel notify-btn" type="button"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span>Get Notified</span></button>
       <button class="btn btn-steel share-app" type="button"><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>Share the App</button>
@@ -461,6 +471,29 @@ body{padding-top:26px}
   </div>
 
 </header>
+
+<div class="hot-bar"></div>
+
+
+<section id="start-a-forge">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">New &middot; Preview</div>
+      <a href="forge/" class="pv-h-link"><h2>Start or Join a Forge</h2></a>
+      <p>A private place for 4&ndash;6 brothers (or sisters) to build a plan, check in every day and keep each other honest &mdash; before, during and after Re:generation.</p>
+    </div>
+    <div class="pv-grid reveal">
+      <a href="forge/" class="plate pv-card"><b>Build your plan</b><span>Name what's in the fire, pick your daily commitments and boundaries, and anchor it in Scripture.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Check in every day</b><span>Thirty seconds: how'd you do, and how hot is the fire? Your Forge sees it.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Answer together</b><span>One honest question a day. Nobody sees the answers until they post their own.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Never alone</b><span>"I'm in the fire" alerts your brothers, your pastor, or crisis help in one tap.</span></a>
+    </div>
+    <div class="pv-ctas reveal">
+      <a class="btn btn-fire pv-big" href="forge/">&#128293; Start or Join a Forge</a>
+    </div>
+    <p class="pv-small reveal">Free &middot; private &middot; brothers with brothers, sisters with sisters. &nbsp;<a href="#" data-pvfb>Send feedback</a></p>
+  </div>
+</section>
 
 <div class="hot-bar"></div>
 
@@ -616,29 +649,6 @@ body{padding-top:26px}
       <div class="step plate reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M14.5 2.5 21.5 9.5 19 12l-2.2-2.2-1.6 1.6L5 21.6a1.9 1.9 0 0 1-2.7-2.7L12.6 8.8 11 7.2l-1.6 1.6L7.3 6.7z"/></svg></div><div class="num">02</div><h3>The Pressure</h3><p>The hammer comes down. It doesn't feel good, but that's where the change happens.</p></div>
       <div class="step plate reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M1 6h14V5h8v5h-4c-2 0-3 1.2-3 3v1.5h2.5V17h1.5v2H4v-2h1.5v-2.5H8V13c0-1.6-1.6-2.6-3.5-3C2.6 9.6 1.3 8 1 6z"/></svg></div><div class="num">03</div><h3>The Shaping</h3><p>Little by little, the rough edges get worked out and something stronger takes shape.</p></div>
       <div class="step plate reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 4V1L7.5 5.5 12 10V7a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z"/></svg></div><div class="num">04</div><h3>The Next Forge</h3><p>Then it's back into the fire. From one forge to the next, for the glory of God.</p></div>
-    </div>
-  </div>
-</section>
-
-<div class="hot-bar"></div>
-
-
-<section id="start-a-forge">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">New &middot; Preview</div>
-      <h2>Start or Join a Forge</h2>
-      <p>A private place for 4&ndash;6 brothers (or sisters) to build a plan, check in every day and keep each other honest &mdash; before, during and after Re:generation.</p>
-    </div>
-    <div class="pv-grid reveal">
-      <div class="plate pv-card"><b>Build your plan</b><span>Name what's in the fire, pick your daily commitments and boundaries, and anchor it in Scripture.</span></div>
-      <div class="plate pv-card"><b>Check in every day</b><span>Thirty seconds: how'd you do, and how hot is the fire? Your Forge sees it.</span></div>
-      <div class="plate pv-card"><b>Answer together</b><span>One honest question a day. Nobody sees the answers until they post their own.</span></div>
-      <div class="plate pv-card"><b>Never alone</b><span>"I'm in the fire" alerts your brothers, your pastor, or crisis help in one tap.</span></div>
-    </div>
-    <div class="pv-ctas reveal">
-      <a class="btn btn-fire" href="forge/">Open the Forge</a>
-      <button class="btn btn-steel" type="button" data-pvfb>Send Feedback</button>
     </div>
   </div>
 </section>
@@ -1110,8 +1120,8 @@ document.getElementById('contactForm').addEventListener('submit',e=>{
 </div>
 <script>
 (()=>{
-  const SECTIONS=[["top","Home / top of page"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
-    ["watch","All episodes"],["process","The Forge (process)"],["start-a-forge","Start a Forge"],["contact","Contact"],["","Whole site"]];
+  const SECTIONS=[["top","Home / top of page"],["start-a-forge","Start a Forge"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
+    ["watch","All episodes"],["process","The Forge (process)"],["contact","Contact"],["","Whole site"]];
   const m=document.getElementById('pvModal'), sel=document.getElementById('pvSection'), txt=document.getElementById('pvText'), nm=document.getElementById('pvName');
   sel.innerHTML=SECTIONS.map(([id,t])=>`<option value="${t}">${t}</option>`).join('');
   let type='Idea';

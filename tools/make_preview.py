@@ -31,6 +31,9 @@ rep("async function check(){", "async function check(){return;")
 rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")
 rep("if(live&&supported){", "if(false){")
 
+# --- hero button next to Watch Episodes
+rep('Watch Episodes</a>', 'Watch Episodes</a>\n      <a class="btn btn-steel pv-hero-forge" href="forge/">&#128293; Start or Join a Forge</a>')
+
 # --- menu link
 rep('<a href="#contact">Contact</a>\n    </div>', '<a href="forge/" class="pv-forge-link">Start a Forge</a>\n      <a href="#contact">Contact</a>\n    </div>')
 
@@ -40,26 +43,26 @@ SECTION = '''
   <div class="wrap">
     <div class="sec-head reveal">
       <div class="eyebrow">New &middot; Preview</div>
-      <h2>Start or Join a Forge</h2>
+      <a href="forge/" class="pv-h-link"><h2>Start or Join a Forge</h2></a>
       <p>A private place for 4&ndash;6 brothers (or sisters) to build a plan, check in every day and keep each other honest &mdash; before, during and after Re:generation.</p>
     </div>
     <div class="pv-grid reveal">
-      <div class="plate pv-card"><b>Build your plan</b><span>Name what's in the fire, pick your daily commitments and boundaries, and anchor it in Scripture.</span></div>
-      <div class="plate pv-card"><b>Check in every day</b><span>Thirty seconds: how'd you do, and how hot is the fire? Your Forge sees it.</span></div>
-      <div class="plate pv-card"><b>Answer together</b><span>One honest question a day. Nobody sees the answers until they post their own.</span></div>
-      <div class="plate pv-card"><b>Never alone</b><span>"I'm in the fire" alerts your brothers, your pastor, or crisis help in one tap.</span></div>
+      <a href="forge/" class="plate pv-card"><b>Build your plan</b><span>Name what's in the fire, pick your daily commitments and boundaries, and anchor it in Scripture.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Check in every day</b><span>Thirty seconds: how'd you do, and how hot is the fire? Your Forge sees it.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Answer together</b><span>One honest question a day. Nobody sees the answers until they post their own.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Never alone</b><span>"I'm in the fire" alerts your brothers, your pastor, or crisis help in one tap.</span></a>
     </div>
     <div class="pv-ctas reveal">
-      <a class="btn btn-fire" href="forge/">Open the Forge</a>
-      <button class="btn btn-steel" type="button" data-pvfb>Send Feedback</button>
+      <a class="btn btn-fire pv-big" href="forge/">&#128293; Start or Join a Forge</a>
     </div>
+    <p class="pv-small reveal">Free &middot; private &middot; brothers with brothers, sisters with sisters. &nbsp;<a href="#" data-pvfb>Send feedback</a></p>
   </div>
 </section>
 
 <div class="hot-bar"></div>
 
 '''
-rep('<section id="contact">', SECTION + '<section id="contact">')
+rep('<section class="about" id="about">', SECTION + '<section class="about" id="about">')
 
 # --- preview bar, feedback button and feedback form
 EXTRA_CSS = '''
@@ -78,7 +81,16 @@ body{padding-top:26px}
 .pv-card{padding:1.2rem 1.2rem 1.3rem;display:flex;flex-direction:column;gap:.45rem}
 .pv-card b{font-family:Cinzel,serif;font-size:1.05rem;color:#ffd27a}
 .pv-card span{color:var(--muted);font-size:.95rem;line-height:1.45}
-.pv-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.pv-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;justify-content:center}
+.pv-big{font-size:1.15rem;padding:1.05rem 2rem}
+.pv-small{text-align:center;color:var(--muted);font-size:.9rem;margin-top:1rem}
+.pv-small a{color:var(--flame)}
+.pv-h-link{text-decoration:none;color:inherit;display:inline-block}
+.pv-h-link:hover h2{filter:brightness(1.15)}
+a.pv-card{text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+a.pv-card:hover{transform:translateY(-3px)}
+.pv-hero-forge{border-color:rgba(255,166,43,.6)!important;color:#ffd27a!important}
+#start-a-forge{padding-top:80px}
 @media (max-width:900px){.pv-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.pv-grid{grid-template-columns:1fr}}
 .pv-fbk{position:fixed;z-index:80;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));height:42px;padding:0 15px;border-radius:21px;
@@ -122,8 +134,8 @@ FEEDBACK_HTML = '''
 </div>
 <script>
 (()=>{
-  const SECTIONS=[["top","Home / top of page"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
-    ["watch","All episodes"],["process","The Forge (process)"],["start-a-forge","Start a Forge"],["contact","Contact"],["","Whole site"]];
+  const SECTIONS=[["top","Home / top of page"],["start-a-forge","Start a Forge"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
+    ["watch","All episodes"],["process","The Forge (process)"],["contact","Contact"],["","Whole site"]];
   const m=document.getElementById('pvModal'), sel=document.getElementById('pvSection'), txt=document.getElementById('pvText'), nm=document.getElementById('pvName');
   sel.innerHTML=SECTIONS.map(([id,t])=>`<option value="${t}">${t}</option>`).join('');
   let type='Idea';
