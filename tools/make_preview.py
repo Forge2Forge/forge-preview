@@ -21,9 +21,10 @@ def rep(old, new, count=1):
 # --- head: no manifest, no search engines, live-site icons
 s = re.sub(r'<link rel="manifest"[^>]*>\s*', '', s)
 rep('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
-s = s.replace('href="icons/', 'href="/icons/').replace('src="icons/', 'src="/icons/')
-rep('poster="forge-bg-poster.jpg"', 'poster="/forge-bg-poster.jpg"')
-rep('data-src="forge-bg.mp4"', 'data-src="/forge-bg.mp4"')
+LIVE = "https://forge2forge.com/"
+s = s.replace('href="icons/', 'href="'+LIVE+'icons/').replace('src="icons/', 'src="'+LIVE+'icons/')
+rep('poster="forge-bg-poster.jpg"', 'poster="'+LIVE+'forge-bg-poster.jpg"')
+rep('data-src="forge-bg.mp4"', 'data-src="'+LIVE+'forge-bg.mp4"')
 
 # --- switch off auto-update, install, service worker and notifications
 rep("async function check(){", "async function check(){return;")
