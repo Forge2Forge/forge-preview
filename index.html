@@ -405,7 +405,16 @@ body{padding-top:26px}
 .pv-h-link:hover h2{filter:brightness(1.15)}
 a.pv-card{text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
 a.pv-card:hover{transform:translateY(-3px)}
-.pv-hero-forge{border-color:rgba(255,166,43,.6)!important;color:#ffd27a!important}
+.pv-two{display:flex;flex-direction:column;gap:.7rem;align-items:center;width:100%;flex-basis:100%;margin-top:.2rem}
+.pv-two .btn small{font-size:.8em;opacity:.85;margin-left:.25rem;letter-spacing:.08em}
+.pv-men{border-color:rgba(255,166,43,.65)!important;color:#ffd27a!important}
+.pv-women{border-color:#ff7ab3!important;color:#ffc2de!important;box-shadow:0 0 18px rgba(255,95,162,.25)}
+.pv-women:hover{background:rgba(255,95,162,.12)!important}
+.pv-two-big{gap:1rem}
+.pv-women-solid{background:linear-gradient(135deg,#ff5fa2,#ffb3d4);color:#2a0614;box-shadow:0 6px 24px rgba(255,95,162,.35)}
+@media (min-width:700px){.pv-two{width:auto}.pv-two .btn{width:520px;justify-content:center}}
+@media (max-width:699px){.pv-two .btn{flex-direction:column;gap:.15rem;width:100%;max-width:360px;justify-content:center;text-align:center;font-size:.95rem;letter-spacing:.08em;white-space:nowrap;padding:.8rem 1rem}
+  .pv-two .btn small{display:block;margin:0;font-size:.78rem;letter-spacing:.14em}}
 #start-a-forge{padding-top:80px}
 @media (max-width:900px){.pv-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.pv-grid{grid-template-columns:1fr}}
@@ -466,7 +475,7 @@ a.pv-card:hover{transform:translateY(-3px)}
     <div class="cta-row">
       <a class="btn btn-fire" href="#latest">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Watch Episodes</a>
-      <a class="btn btn-steel pv-hero-forge" href="forge/">&#128293; Start or Join a Forge</a>
+      <div class="pv-two"><a class="btn btn-steel pv-men" href="forge/?side=b">&#128293; Start or Join a Forge <small>(For Men)</small></a><a class="btn btn-steel pv-women" href="forge/?side=s">&#128293; Start or Join a Forge <small>(For Women)</small></a></div>
       <button class="btn btn-steel get-app" type="button"><svg viewBox="0 0 24 24"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v14h10V4zm5 15.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>Get the App</button>
       <button class="btn btn-steel notify-btn" type="button"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span>Get Notified</span></button>
       <button class="btn btn-steel share-app" type="button"><svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>Share the App</button>
@@ -494,7 +503,10 @@ a.pv-card:hover{transform:translateY(-3px)}
     <div class="pv-beta reveal"><b>&#9888; Beta test &middot; feedback only</b>This is a test version for feedback. Please don't enter real or sensitive information &mdash; use made-up names and answers. Nothing you type is sent to us or stored on any server; it stays only on your own phone.</div>
     <p class="pv-conf reveal"><b>Confidential beta.</b> Forge2Forge&trade; and The Forge are works in progress by Forge2Forge. &copy; 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing &mdash; please don't share the link, screenshots, or ideas from it without permission.</p>
     <div class="pv-ctas reveal">
-      <a class="btn btn-fire pv-big" href="forge/">&#128293; Start or Join a Forge</a>
+      <div class="pv-two pv-two-big">
+        <a class="btn btn-fire pv-big" href="forge/?side=b">&#128293; Start or Join a Forge <small>(For Men)</small></a>
+        <a class="btn pv-big pv-women-solid" href="forge/?side=s">&#128293; Start or Join a Forge <small>(For Women)</small></a>
+      </div>
     </div>
     <p class="pv-small reveal">Free &middot; private &middot; brothers with brothers, sisters with sisters. &nbsp;<a href="#" data-pvfb>Send feedback</a></p>
   </div>

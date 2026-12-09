@@ -543,6 +543,7 @@ let S;
 try{ S = JSON.parse(localStorage.getItem("forgeProto4")) || blank(); }catch(e){ S = blank(); }
 function save(){ try{ localStorage.setItem("forgeProto4", JSON.stringify(S)); }catch(e){} }
 let VIEW="forge", LOCKED=!!(S.user&&S.session), AUTH="welcome", PIN="", PIN1="", SIGNUP={}, lastActive=Date.now();
+try{ const q=new URLSearchParams(location.search).get("side"); if(q==="b"||q==="s") SIGNUP.side=q; }catch(e){}
 const F = () => S.forges[S.cur];
 const MEM = () => F()?F().members:[];
 
@@ -589,7 +590,7 @@ function renderLock(){
   document.body.classList.toggle("authui", !(S.user && S.session && !LOCKED));
   if(S.user && S.session && !LOCKED){ L.classList.add("hidden"); return; }
   L.classList.remove("hidden");
-  document.body.classList.toggle("sis", (S.user&&S.session&&S.user.side==="s") || ((AUTH==="signup"||AUTH==="signup2")&&SIGNUP.side==="s"));
+  document.body.classList.toggle("sis", (S.user&&S.session&&S.user.side==="s") || ((AUTH==="welcome"||AUTH==="signup"||AUTH==="signup2"||AUTH==="signin")&&SIGNUP.side==="s"&&!(S.user&&S.session)));
   const PB=`<div class="previewbar">Preview · sample data only · don\'t type anything real</div>`;
   if(S.user && S.session && LOCKED){
     I.innerHTML = PB+`${shield}<h1 class="gold" style="margin-top:10px">THE FORGE</h1>
@@ -602,7 +603,7 @@ function renderLock(){
     return;
   }
   if(AUTH==="welcome") I.innerHTML = PB+`${shield}<h1 class="gold" style="margin-top:10px;font-size:2rem">THE FORGE</h1>
-    <div class="from">from Forge2Forge™</div>
+    <div class="from">${SIGNUP.side==="s"?"Sisterhood · ":SIGNUP.side==="b"?"Brotherhood · ":""}from Forge2Forge™</div>
     <p class="muted" style="margin:16px 0 18px">A private place for small groups to build a plan, check in every day and keep each other honest — before, during and after Re:generation.</p>
     <div class="beta"><b>⚠ Beta test · feedback only</b>This is a test version for feedback. Please don't enter real or sensitive information — use made-up names and answers. Nothing you type is sent to us or stored on any server; it stays only on this phone and is erased when you tap "Reset demo."</div>
     <button class="btn primary block" data-a="auth" data-v="signup">Create my account</button>

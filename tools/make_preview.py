@@ -49,7 +49,9 @@ rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "t
 rep("if(live&&supported){", "if(false){")
 
 # --- hero button next to Watch Episodes
-rep('Watch Episodes</a>', 'Watch Episodes</a>\n      <a class="btn btn-steel pv-hero-forge" href="forge/">&#128293; Start or Join a Forge</a>')
+rep('Watch Episodes</a>', 'Watch Episodes</a>\n      <div class="pv-two">'
+    '<a class="btn btn-steel pv-men" href="forge/?side=b">&#128293; Start or Join a Forge <small>(For Men)</small></a>'
+    '<a class="btn btn-steel pv-women" href="forge/?side=s">&#128293; Start or Join a Forge <small>(For Women)</small></a></div>')
 
 # --- menu link
 rep('<a href="#contact">Contact</a>\n    </div>', '<a href="forge/" class="pv-forge-link">Start a Forge</a>\n      <a href="#contact">Contact</a>\n    </div>')
@@ -72,7 +74,10 @@ SECTION = '''
     <div class="pv-beta reveal"><b>&#9888; Beta test &middot; feedback only</b>This is a test version for feedback. Please don't enter real or sensitive information &mdash; use made-up names and answers. Nothing you type is sent to us or stored on any server; it stays only on your own phone.</div>
     <p class="pv-conf reveal"><b>Confidential beta.</b> Forge2Forge&trade; and The Forge are works in progress by Forge2Forge. &copy; 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing &mdash; please don't share the link, screenshots, or ideas from it without permission.</p>
     <div class="pv-ctas reveal">
-      <a class="btn btn-fire pv-big" href="forge/">&#128293; Start or Join a Forge</a>
+      <div class="pv-two pv-two-big">
+        <a class="btn btn-fire pv-big" href="forge/?side=b">&#128293; Start or Join a Forge <small>(For Men)</small></a>
+        <a class="btn pv-big pv-women-solid" href="forge/?side=s">&#128293; Start or Join a Forge <small>(For Women)</small></a>
+      </div>
     </div>
     <p class="pv-small reveal">Free &middot; private &middot; brothers with brothers, sisters with sisters. &nbsp;<a href="#" data-pvfb>Send feedback</a></p>
   </div>
@@ -111,7 +116,16 @@ body{padding-top:26px}
 .pv-h-link:hover h2{filter:brightness(1.15)}
 a.pv-card{text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
 a.pv-card:hover{transform:translateY(-3px)}
-.pv-hero-forge{border-color:rgba(255,166,43,.6)!important;color:#ffd27a!important}
+.pv-two{display:flex;flex-direction:column;gap:.7rem;align-items:center;width:100%;flex-basis:100%;margin-top:.2rem}
+.pv-two .btn small{font-size:.8em;opacity:.85;margin-left:.25rem;letter-spacing:.08em}
+.pv-men{border-color:rgba(255,166,43,.65)!important;color:#ffd27a!important}
+.pv-women{border-color:#ff7ab3!important;color:#ffc2de!important;box-shadow:0 0 18px rgba(255,95,162,.25)}
+.pv-women:hover{background:rgba(255,95,162,.12)!important}
+.pv-two-big{gap:1rem}
+.pv-women-solid{background:linear-gradient(135deg,#ff5fa2,#ffb3d4);color:#2a0614;box-shadow:0 6px 24px rgba(255,95,162,.35)}
+@media (min-width:700px){.pv-two{width:auto}.pv-two .btn{width:520px;justify-content:center}}
+@media (max-width:699px){.pv-two .btn{flex-direction:column;gap:.15rem;width:100%;max-width:360px;justify-content:center;text-align:center;font-size:.95rem;letter-spacing:.08em;white-space:nowrap;padding:.8rem 1rem}
+  .pv-two .btn small{display:block;margin:0;font-size:.78rem;letter-spacing:.14em}}
 #start-a-forge{padding-top:80px}
 @media (max-width:900px){.pv-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.pv-grid{grid-template-columns:1fr}}
