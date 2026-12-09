@@ -61,6 +61,14 @@ s = s.replace('id="appTitle">Get the Forge2Forge App', 'id="appTitle">Get the Pr
 s = s.replace('<p>The Forge2Forge shield will show up on your home screen like any other app.</p>', '<p>A shield named <b>F2F Preview</b> will show up on your home screen. Tap the round arrow at the top to get the newest version anytime.</p>', 1)
 s = s.replace('<p>The Forge2Forge shield will show up with your other apps.</p>', '<p>A shield named <b>F2F Preview</b> will show up with your other apps. Tap the round arrow at the top to get the newest version anytime.</p>', 1)
 s = s.replace('Open <b>forge2forge.com</b> on your iPhone or Android phone', 'Open <b>preview.forge2forge.com</b> on your iPhone or Android phone', 1)
+
+# --- Newest Episodes: latest episode + the next two (3 across), then the More button; no old "Detours" placeholder
+i = s.find('id="latestGrid"'); j = s.find('</div>\n    <div class="ep-more">', i)
+if i < 0 or j < 0: sys.exit('latestGrid not found')
+s = s[:i] + 'id="latestGrid">\n      <a class="ep plate" href="https://www.youtube.com/@forge2forge/videos" target="_blank" rel="noopener"><div class="thumb pv-thumb"><img src="icons/icon-512.png" alt=""></div><div class="meta"><h4>Newest episodes</h4><small>Loading from YouTube…</small></div></a>\n    ' + s[j:]
+rep('<div class="ep-grid two" id="latestGrid">', '<div class="ep-grid" id="latestGrid">')
+rep("if(f){ $('latestGrid').innerHTML=full.slice(0,2).map(card).join(''); }", "if(f){ $('latestGrid').innerHTML=full.slice(0,3).map(card).join(''); }")
+rep("new Set(full.slice(0,2).map(v=>v.id))", "new Set(full.slice(0,3).map(v=>v.id))")
 # --- switch off auto-update, install, service worker and notifications
 rep("async function check(){", "async function check(){return;")
 rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")
@@ -143,6 +151,8 @@ a.pv-card:hover{transform:translateY(-3px)}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 22px rgba(255,61,142,.18),0 8px 26px rgba(255,61,142,.30)!important;text-shadow:0 1px 6px rgba(110,0,50,.6)}
 .pv-men:hover,.pv-women:hover{filter:brightness(1.12)}
 .pv-two-big{gap:1rem}
+#latestGrid a.ep{text-decoration:none;color:inherit}\n.pv-thumb{display:grid;place-items:center;background:#0c0b0a}
+.pv-thumb img{width:45%!important;height:auto!important;object-fit:contain!important;filter:drop-shadow(0 0 18px rgba(190,220,255,.35))}
 .pv-l1{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
 .pv-flame{display:inline-block;filter:hue-rotate(-42deg) saturate(1.35) brightness(1.08)}
 .pv-women-solid{background:linear-gradient(135deg,#ff5fa2,#ffb3d4);color:#2a0614;box-shadow:0 6px 24px rgba(255,95,162,.35)}
