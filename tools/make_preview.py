@@ -43,6 +43,12 @@ if 'Confidential beta preview' not in s: sys.exit('footer not replaced')
 # --- Forge2Forge(TM) in the page title
 s = s.replace('<title>Forge2Forge Podcast</title>', '<title>Forge2Forge&trade; Podcast &middot; Preview</title>', 1)
 
+
+# --- refresh button (home-screen app): load a fresh copy, bypassing the phone's cache
+rep("setTimeout(()=>location.reload(),400);", "setTimeout(()=>location.replace(location.pathname+'?r='+Date.now()),400);")
+# --- home-screen name for the preview, so it isn't confused with the real app
+s = s.replace('<meta name="apple-mobile-web-app-title" content="Forge2Forge">', '<meta name="apple-mobile-web-app-title" content="F2F Preview">', 1)
+
 # --- switch off auto-update, install, service worker and notifications
 rep("async function check(){", "async function check(){return;")
 rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")
@@ -50,8 +56,8 @@ rep("if(live&&supported){", "if(false){")
 
 # --- hero button next to Watch Episodes
 rep('Watch Episodes</a>', 'Watch Episodes</a>\n      <div class="pv-two">'
-    '<a class="btn btn-steel pv-men" href="forge/?side=b">&#128293; Start or Join a Forge <small>(For Men)</small></a>'
-    '<a class="btn btn-steel pv-women" href="forge/?side=s">&#128293; Start or Join a Forge <small>(For Women)</small></a></div>')
+    '<a class="btn btn-steel pv-men" href="forge/?side=b"><span class="pv-l1">&#128293; Start or Join a Forge</span> <small>(For Men)</small></a>'
+    '<a class="btn btn-steel pv-women" href="forge/?side=s"><span class="pv-l1">&#128293; Start or Join a Forge</span> <small>(For Women)</small></a></div>')
 
 # --- menu link
 rep('<a href="#contact">Contact</a>\n    </div>', '<a href="forge/" class="pv-forge-link">Start a Forge</a>\n      <a href="#contact">Contact</a>\n    </div>')
@@ -75,8 +81,8 @@ SECTION = '''
     <p class="pv-conf reveal"><b>Confidential beta.</b> Forge2Forge&trade; and The Forge are works in progress by Forge2Forge. &copy; 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing &mdash; please don't share the link, screenshots, or ideas from it without permission.</p>
     <div class="pv-ctas reveal">
       <div class="pv-two pv-two-big">
-        <a class="btn btn-fire pv-big" href="forge/?side=b">&#128293; Start or Join a Forge <small>(For Men)</small></a>
-        <a class="btn pv-big pv-women-solid" href="forge/?side=s">&#128293; Start or Join a Forge <small>(For Women)</small></a>
+        <a class="btn btn-fire pv-big" href="forge/?side=b"><span class="pv-l1">&#128293; Start or Join a Forge</span> <small>(For Men)</small></a>
+        <a class="btn pv-big pv-women-solid" href="forge/?side=s"><span class="pv-l1">&#128293; Start or Join a Forge</span> <small>(For Women)</small></a>
       </div>
     </div>
     <p class="pv-small reveal">Free &middot; private &middot; brothers with brothers, sisters with sisters. &nbsp;<a href="#" data-pvfb>Send feedback</a></p>
@@ -91,7 +97,7 @@ rep('<section class="about" id="about">', SECTION + '<section class="about" id="
 # --- preview bar, feedback button and feedback form
 EXTRA_CSS = '''
 <style>
-.get-app,.notify-btn,#refreshBtn{display:none!important}
+.get-app,.notify-btn{display:none!important}
 .pv-bar{position:fixed;top:0;left:0;right:0;z-index:1000;height:26px;display:flex;align-items:center;justify-content:center;gap:8px;
   font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.74rem;
   color:#dfe9ff;background:rgba(32,44,70,.96);border-bottom:1px solid rgba(150,180,255,.35)}
@@ -122,6 +128,8 @@ a.pv-card:hover{transform:translateY(-3px)}
 .pv-women{border-color:#ff7ab3!important;color:#ffc2de!important;box-shadow:0 0 18px rgba(255,95,162,.25)}
 .pv-women:hover{background:rgba(255,95,162,.12)!important}
 .pv-two-big{gap:1rem}
+.pv-l1{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.pv-flame{width:1.15em;height:1.15em;flex:none;vertical-align:-.15em;filter:drop-shadow(0 0 4px rgba(255,95,162,.7))}
 .pv-women-solid{background:linear-gradient(135deg,#ff5fa2,#ffb3d4);color:#2a0614;box-shadow:0 6px 24px rgba(255,95,162,.35)}
 @media (min-width:700px){.pv-two{width:auto}.pv-two .btn{width:520px;justify-content:center}}
 @media (max-width:699px){.pv-two .btn{flex-direction:column;gap:.15rem;width:100%;max-width:360px;justify-content:center;text-align:center;font-size:.95rem;letter-spacing:.08em;white-space:nowrap;padding:.8rem 1rem}
@@ -197,6 +205,10 @@ FEEDBACK_HTML = '''
 rep('</head>', EXTRA_CSS + '</head>')
 idx = s.rfind('</body>')
 s = s[:idx] + FEEDBACK_HTML + s[idx:]
+
+# --- pink fire icon on the women's buttons
+PINK_FLAME = '<svg class="pv-flame" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pvpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6e8"/><stop offset=".5" stop-color="#ff5fa2"/><stop offset="1" stop-color="#b81f66"/></linearGradient></defs><path fill="url(#pvpf)" d="M12 23c4.4 0 7.5-3 7.5-7.2 0-4.4-3.3-6.6-4.6-10.8-1.9 1.7-2.9 3.8-2.9 5.8-1-1-1.7-2.2-1.9-3.9C7.6 9.3 4.5 12.6 4.5 15.8 4.5 20 7.6 23 12 23z"/></svg>'
+s = s.replace('href="forge/?side=s"><span class="pv-l1">&#128293; ', 'href="forge/?side=s"><span class="pv-l1">'+PINK_FLAME+' ')
 
 (ROOT / "index.html").write_text(s, encoding="utf-8")
 print("wrote", ROOT / "index.html", len(s), "bytes")

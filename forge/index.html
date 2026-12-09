@@ -6,6 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Forge — Forge2Forge Prototype</title>
 <link rel="icon" href="shield.png?v=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#121110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="The Forge">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -173,6 +180,10 @@ nav .dot{position:absolute;margin-left:18px;margin-top:-2px;width:8px;height:8px
 .iconbtn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);color:var(--muted)}
 .iconbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 .firebtn{white-space:nowrap}
+.top{gap:8px}
+.iconbtn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top .firebtn{padding:8px 9px}
 
 /* lock + auth screens */
 .lock{position:fixed;inset:0;z-index:80;display:flex;justify-content:center;
@@ -314,14 +325,29 @@ body.sis{background:radial-gradient(ellipse at 50% 110%,rgba(255,61,142,.22),tra
 body.authui .fbk{display:none}
 .conf{font-size:.74rem;line-height:1.45;color:var(--dim);margin-top:18px;text-align:center}
 .conf b{color:var(--muted)}
+#embers{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app,.sis .app{z-index:1;background:linear-gradient(180deg,rgba(21,19,17,.55),rgba(15,14,13,.35) 60%,rgba(18,13,10,.5))!important}
+.lock{background:radial-gradient(ellipse at 50% 110%,rgba(255,106,26,.2),transparent 55%),rgba(11,10,9,.55)!important}
+.sis .lock{background:radial-gradient(ellipse at 50% 110%,rgba(255,61,142,.2),transparent 55%),rgba(11,9,10,.55)!important}
+body.authui .app, body.authui nav, body.authui .fab{visibility:hidden}
+.sis .fl{display:inline-block;filter:hue-rotate(-42deg) saturate(1.35) brightness(1.08)}
+.top{padding:10px 12px;gap:6px}
+.top img{width:34px;height:34px}
+.top .t h1{white-space:nowrap;font-size:1.02rem}
+.top .t .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.top .t{min-width:0}
+.top .iconbtn{width:32px;height:32px;flex:none}
+.top .firebtn{padding:7px 8px;font-size:.76rem;flex:none}
 </style>
 </head>
 <body>
+<canvas id="embers" aria-hidden="true"></canvas>
 <div class="app">
   <header class="top">
     <img src="shield.png?v=1" alt="">
     <div class="t"><h1 class="gold">THE FORGE</h1><div class="sub" id="sub"></div></div>
-    <button class="firebtn" data-a="help">🔥 In the fire</button>
+    <button class="firebtn" data-a="help"><span class="fl">🔥</span> In the fire</button>
+    <button class="iconbtn" data-a="refresh" aria-label="Get the newest version" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
     <button class="iconbtn" data-a="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </header>
   <div class="previewbar">Preview · sample data only · don't type anything real</div>
@@ -599,7 +625,8 @@ function renderLock(){
       <button class="btn ghost" style="margin-top:22px" data-a="faceid">Use Face ID</button>
       <button class="tiny muted" style="margin-top:14px;text-decoration:underline" data-a="signout">Not you? Sign out</button>
       <button class="tiny muted" style="margin-top:10px;text-decoration:underline" data-a="reset">Demo: forgot PIN — start over</button>
-      <button class="tiny muted" style="margin-top:12px;text-decoration:underline;display:block;margin-left:auto;margin-right:auto" data-a="feedback">💡 Send feedback</button>`;
+      <button class="tiny muted" style="margin-top:12px;text-decoration:underline;display:block;margin-left:auto;margin-right:auto" data-a="feedback">💡 Send feedback</button>
+    <button class="tiny muted" style="margin-top:10px;text-decoration:underline;display:block;margin-left:auto;margin-right:auto" data-a="refresh">↻ Get the newest version</button>`;
     return;
   }
   if(AUTH==="welcome") I.innerHTML = PB+`${shield}<h1 class="gold" style="margin-top:10px;font-size:2rem">THE FORGE</h1>
@@ -610,6 +637,7 @@ function renderLock(){
     ${S.user?`<button class="btn ghost block" style="margin-top:10px" data-a="auth" data-v="signin">Sign in</button>`:''}
     <p class="muted small" style="margin:26px 0 0"><i>"Iron sharpens iron, and one man sharpens another."</i> — Proverbs 27:17 (ESV)</p>${verseLinks("Proverbs 27:17")}
     <button class="tiny muted" style="margin-top:12px;text-decoration:underline;display:block;margin-left:auto;margin-right:auto" data-a="feedback">💡 Send feedback</button>
+    <button class="tiny muted" style="margin-top:10px;text-decoration:underline;display:block;margin-left:auto;margin-right:auto" data-a="refresh">↻ Get the newest version</button>
     <a class="tiny muted" style="margin-top:14px;display:inline-block" href="../">← Back to the Forge2Forge site</a>
     <div class="conf"><b>Confidential beta.</b> Forge2Forge™ and The Forge are works in progress by Forge2Forge. © 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing — please don't share the link, screenshots, or ideas from it without permission.</div>`;
   if(AUTH==="signup") I.innerHTML = `${shield}<h2 class="gold" style="margin-top:8px">Create your account</h2>
@@ -1102,7 +1130,7 @@ function renderAll(){
   renderLock();
   if(!S.user||!S.session){ $("#fab").classList.add("hidden"); return; }
   if(S.cur>=S.forges.length) S.cur=Math.max(0,S.forges.length-1);
-  $("#view").innerHTML = {forge:vForge,today:vToday,chat:vChat,plan:vPlan,checkin:vCheckin}[VIEW]();
+  $("#view").innerHTML = {forge:vForge,today:vToday,chat:vChat,plan:vPlan,checkin:vCheckin}[VIEW]().replace(/🔥/g,'<span class="fl">🔥</span>');
   document.querySelector(".proto").style.display = VIEW==="chat"?"none":"";
   if(VIEW==="chat"&&F()){ F().seen=Date.now(); save(); }
   const fab=$("#fab"); fab.classList.toggle("hidden", !S.forges.length); fab.classList.toggle("on", VIEW==="chat");
@@ -1135,6 +1163,7 @@ document.addEventListener("click",e=>{
     case "signout": S.session=false; save(); LOCKED=false; AUTH="welcome"; closeSheet(); renderAll(); break;
     case "deleteacct": closeSheet(); S=blank(); save(); AUTH="welcome"; LOCKED=false; renderAll(); toast("Account and all data deleted"); break;
     case "menu": openMenu(); break;
+    case "refresh": { t.classList&&t.classList.add("spin"); const q=new URLSearchParams(location.search); q.set("r",Date.now()); setTimeout(()=>location.replace(location.pathname+"?"+q.toString()),300); break; }
     case "locknow": lockNow(); break;
     case "autolock": S.autolock=t.dataset.v; save(); openMenu(); break;
     case "reset": try{localStorage.removeItem("forgeProto4");}catch(e){} S=blank(); AUTH="welcome"; LOCKED=false; SIGNUP={}; closeSheet(); renderAll(); toast("Demo reset"); break;
@@ -1234,6 +1263,31 @@ document.addEventListener("change",e=>{
   if(t.dataset.a==="edit"){S.plan[t.dataset.f]=S.plan[t.dataset.f].filter(x=>x.trim());save();renderAll();}
 });
 function syncWiz(){const w=S.wiz;if(!w)return;const o=$("#w_other"),f=$("#w_free");if(o)w.other=o.value;if(f)w.free=f.value;}
+
+/* ember fire: rises from the bottom, orange for brothers, pink for sisters */
+(()=>{
+  const c=document.getElementById("embers"); if(!c||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const x=c.getContext("2d"); let W,H,P=[];
+  const size=()=>{W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;};
+  size(); addEventListener("resize",size);
+  const spawn=()=>({x:Math.random()*W,y:H+Math.random()*H*.3,r:(Math.random()*2.2+.8)*devicePixelRatio,vy:(Math.random()*.6+.35)*devicePixelRatio,
+    vx:(Math.random()-.5)*.3*devicePixelRatio,life:Math.random()*.5+.5,w:Math.random()*Math.PI*2});
+  for(let i=0;i<46;i++){const p=spawn();p.y=Math.random()*H;P.push(p);}
+  (function tick(){
+    const sis=document.body.classList.contains("sis");
+    const core=sis?"255,170,215":"255,196,90", glow=sis?"255,61,142":"255,106,26";
+    x.clearRect(0,0,W,H);
+    for(const p of P){
+      p.y-=p.vy; p.w+=.03; p.x+=p.vx+Math.sin(p.w)*.25*devicePixelRatio;
+      const a=Math.max(0,Math.min(1,p.y/H))*p.life;
+      const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+      g.addColorStop(0,`rgba(${core},${a})`); g.addColorStop(.4,`rgba(${glow},${a*.55})`); g.addColorStop(1,`rgba(${glow},0)`);
+      x.fillStyle=g; x.beginPath(); x.arc(p.x,p.y,p.r*4,0,Math.PI*2); x.fill();
+      if(p.y<-20) Object.assign(p,spawn());
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
 
 renderAll();
 </script>
