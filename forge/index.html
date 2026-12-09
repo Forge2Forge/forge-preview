@@ -156,7 +156,7 @@ nav .dot{position:absolute;margin-left:18px;margin-top:-2px;width:8px;height:8px
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:none;align-items:flex-end;justify-content:center}
 .scrim.show{display:flex}
-.sheet{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#24201c,#151311);border-top:1px solid rgba(255,166,43,.4);
+.sheet{width:100%;max-width:440px;max-height:92vh;max-height:calc(100dvh - 20px - env(safe-area-inset-top));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:linear-gradient(180deg,#24201c,#151311);border-top:1px solid rgba(255,166,43,.4);
   border-radius:20px 20px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .rung{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;background:rgba(255,255,255,.02)}
@@ -1099,6 +1099,7 @@ function renderAll(){
   $("#sub").textContent = F()?F().name+(S.forges.length>1?` · +${S.forges.length-1} more`:''):W().side;
 }
 function go(v){VIEW=v;renderAll();if(v==='chat')scrollChat();else window.scrollTo(0,0);}
+document.addEventListener("focusin",e=>{ const t=e.target; if(t.closest&&t.closest("#sheet")&&/INPUT|TEXTAREA|SELECT/.test(t.tagName)) setTimeout(()=>t.scrollIntoView({block:"center",behavior:"smooth"}),300); });
 function closeSheet(){$("#scrim").classList.remove("show");}
 
 /* ---------- events ---------- */
