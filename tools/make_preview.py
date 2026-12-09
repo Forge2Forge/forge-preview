@@ -132,7 +132,7 @@ a.pv-card:hover{transform:translateY(-3px)}
 .pv-men:hover,.pv-women:hover{filter:brightness(1.12)}
 .pv-two-big{gap:1rem}
 .pv-l1{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
-.pv-flame{width:1.15em;height:1.15em;flex:none;vertical-align:-.15em;filter:drop-shadow(0 0 4px rgba(255,95,162,.7))}
+.pv-flame{display:inline-block;filter:hue-rotate(-42deg) saturate(1.35) brightness(1.08)}
 .pv-women-solid{background:linear-gradient(135deg,#ff5fa2,#ffb3d4);color:#2a0614;box-shadow:0 6px 24px rgba(255,95,162,.35)}
 @media (min-width:700px){.pv-two{width:auto}.pv-two .btn{width:520px;justify-content:center}}
 @media (max-width:699px){.pv-two .btn{flex-direction:column;gap:.15rem;width:100%;max-width:360px;justify-content:center;text-align:center;font-size:.95rem;letter-spacing:.08em;white-space:nowrap;padding:.8rem 1rem}
@@ -210,7 +210,7 @@ idx = s.rfind('</body>')
 s = s[:idx] + FEEDBACK_HTML + s[idx:]
 
 # --- pink fire icon on the women's buttons
-PINK_FLAME = '<svg class="pv-flame" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pvpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6e8"/><stop offset=".5" stop-color="#ff5fa2"/><stop offset="1" stop-color="#b81f66"/></linearGradient></defs><path fill="url(#pvpf)" d="M12 23c4.4 0 7.5-3 7.5-7.2 0-4.4-3.3-6.6-4.6-10.8-1.9 1.7-2.9 3.8-2.9 5.8-1-1-1.7-2.2-1.9-3.9C7.6 9.3 4.5 12.6 4.5 15.8 4.5 20 7.6 23 12 23z"/></svg>'
+PINK_FLAME = '<span class="pv-flame">&#128293;</span>'
 s = s.replace('href="forge/?side=s"><span class="pv-l1">&#128293; ', 'href="forge/?side=s"><span class="pv-l1">'+PINK_FLAME+' ')
 
 (ROOT / "index.html").write_text(s, encoding="utf-8")
