@@ -2,8 +2,8 @@
 
 A test copy of forge2forge.com with the new **Forge** app, for a small group of testers.
 
-- Site preview: https://forge2forge.github.io/forge-preview/
-- Forge app preview: https://forge2forge.github.io/forge-preview/forge/
+- Site preview: https://preview.forge2forge.com/
+- Forge app preview: https://preview.forge2forge.com/forge/
 
 **Sample data only.** Everything a tester types stays on their own phone. Testers don't see each other.
 Feedback buttons open the tester's email app addressed to coupleofmessedupguys@forge2forge.com.
