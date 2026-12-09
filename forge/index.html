@@ -177,7 +177,7 @@ nav .dot{position:absolute;margin-left:18px;margin-top:-2px;width:8px;height:8px
 /* lock + auth screens */
 .lock{position:fixed;inset:0;z-index:80;display:flex;justify-content:center;
   background:radial-gradient(ellipse at 50% 110%,rgba(255,106,26,.25),transparent 55%),#0b0a09}
-.lock .in{width:100%;max-width:440px;padding:40px 22px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:auto}
+.lock .in{width:100%;max-width:440px;padding:40px 22px 110px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:auto}
 .lock img.sh{width:96px;height:96px;filter:drop-shadow(0 0 14px rgba(190,220,255,.4))}
 .dots{display:flex;gap:14px;margin:22px 0 8px}
 .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--tan)}
@@ -308,6 +308,10 @@ body.sis{background:radial-gradient(ellipse at 50% 110%,rgba(255,61,142,.22),tra
 .fbk{z-index:90!important}
 .scrim{z-index:95!important}
 .toast{z-index:99!important}
+.beta{width:100%;text-align:left;margin:0 0 20px;padding:12px 14px;border-radius:12px;font-size:.88rem;line-height:1.45;
+  color:#e7eeff;background:rgba(40,52,80,.6);border:1px solid rgba(150,180,255,.45)}
+.beta b{display:block;font-family:'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;color:#bcd0ff;margin-bottom:4px}
+body.authui .fbk{display:none}
 </style>
 </head>
 <body>
@@ -579,6 +583,7 @@ function pad(action){
 }
 function renderLock(){
   const L=$("#lock"), I=$("#lockin");
+  document.body.classList.toggle("authui", !(S.user && S.session && !LOCKED));
   if(S.user && S.session && !LOCKED){ L.classList.add("hidden"); return; }
   L.classList.remove("hidden");
   document.body.classList.toggle("sis", (S.user&&S.session&&S.user.side==="s") || ((AUTH==="signup"||AUTH==="signup2")&&SIGNUP.side==="s"));
@@ -589,15 +594,19 @@ function renderLock(){
       ${pad("unlock")}
       <button class="btn ghost" style="margin-top:22px" data-a="faceid">Use Face ID</button>
       <button class="tiny muted" style="margin-top:14px;text-decoration:underline" data-a="signout">Not you? Sign out</button>
-      <button class="tiny muted" style="margin-top:10px;text-decoration:underline" data-a="reset">Demo: forgot PIN — start over</button>`;
+      <button class="tiny muted" style="margin-top:10px;text-decoration:underline" data-a="reset">Demo: forgot PIN — start over</button>
+      <button class="tiny muted" style="margin-top:12px;text-decoration:underline;display:block;margin-left:auto;margin-right:auto" data-a="feedback">💡 Send feedback</button>`;
     return;
   }
   if(AUTH==="welcome") I.innerHTML = PB+`${shield}<h1 class="gold" style="margin-top:10px;font-size:2rem">THE FORGE</h1>
     <div class="from">from Forge2Forge</div>
-    <p class="muted" style="margin:18px 0 26px">A private place for small groups to build a plan, check in every day and keep each other honest — before, during and after Re:generation.<br><br><i>"Iron sharpens iron, and one man sharpens another."</i> — Proverbs 27:17 (ESV)</p>${verseLinks("Proverbs 27:17")}<div style="height:14px"></div>
+    <p class="muted" style="margin:16px 0 18px">A private place for small groups to build a plan, check in every day and keep each other honest — before, during and after Re:generation.</p>
+    <div class="beta"><b>⚠ Beta test · feedback only</b>This is a test version for feedback. Please don't enter real or sensitive information — use made-up names and answers. Nothing you type is sent to us or stored on any server; it stays only on this phone and is erased when you tap "Reset demo."</div>
     <button class="btn primary block" data-a="auth" data-v="signup">Create my account</button>
     ${S.user?`<button class="btn ghost block" style="margin-top:10px" data-a="auth" data-v="signin">Sign in</button>`:''}
-    <a class="tiny muted" style="margin-top:18px;display:inline-block" href="../">← Back to the Forge2Forge site</a>`;
+    <p class="muted small" style="margin:26px 0 0"><i>"Iron sharpens iron, and one man sharpens another."</i> — Proverbs 27:17 (ESV)</p>${verseLinks("Proverbs 27:17")}
+    <button class="tiny muted" style="margin-top:12px;text-decoration:underline;display:block;margin-left:auto;margin-right:auto" data-a="feedback">💡 Send feedback</button>
+    <a class="tiny muted" style="margin-top:14px;display:inline-block" href="../">← Back to the Forge2Forge site</a>`;
   if(AUTH==="signup") I.innerHTML = `${shield}<h2 class="gold" style="margin-top:8px">Create your account</h2>
     <div class="form">
       <span class="label">Your name</span><input type="text" id="su_name" placeholder="First name and last initial" value="${esc(SIGNUP.name||"")}">
