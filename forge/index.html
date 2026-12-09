@@ -331,6 +331,10 @@ body.authui .fbk{display:none}
 .sis .lock{background:radial-gradient(ellipse at 50% 110%,rgba(255,61,142,.2),transparent 55%),rgba(11,9,10,.55)!important}
 body.authui .app, body.authui nav, body.authui .fab{visibility:hidden}
 .sis .fl{display:inline-block;filter:hue-rotate(-42deg) saturate(1.35) brightness(1.08)}
+nav .navfl{display:block;font-size:21px;line-height:24px;height:24px;filter:grayscale(.55) brightness(.85)}
+nav button.on .navfl{filter:drop-shadow(0 0 6px rgba(255,166,43,.75))}
+.sis nav .navfl{filter:grayscale(.55) hue-rotate(-42deg) saturate(1.35) brightness(.85)}
+.sis nav button.on .navfl{filter:hue-rotate(-42deg) saturate(1.35) brightness(1.08) drop-shadow(0 0 6px rgba(255,122,179,.75))}
 .top{padding:10px 12px;gap:6px}
 .top img{width:34px;height:34px}
 .top .t h1{white-space:nowrap;font-size:1.02rem}
@@ -384,7 +388,7 @@ nav .navlink svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-wid
   <button data-go="forge"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>Forge</button>
   <button data-go="today"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Question</button>
   <button data-go="plan"><svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>My Plan</button>
-  <button data-go="checkin"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/></svg>Check-in</button>
+  <button data-go="checkin"><span class="fl navfl" aria-hidden="true">🔥</span>Check-in</button>
   <a class="navlink" href="../"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M10 8h4M10 8v8M10 12h3" /></svg>Forge2Forge</a>
 </nav>
 
