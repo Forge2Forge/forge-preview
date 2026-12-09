@@ -12,7 +12,8 @@ Feedback buttons open the tester's email app addressed to coupleofmessedupguys@f
 - `index.html` — a copy of the live site made by `tools/make_preview.py` from the Website repo's `index.html`.
   It adds the Preview bar, the Start a Forge link and section, and the Feedback button, and switches off
   app install, auto-update, the service worker and notifications. Video and icons load from the live site.
-- `forge/` — the Forge app prototype (sample data, stored only in the tester's browser).
+- `forge/` — the Forge app prototype (sample data, stored only in the tester's browser). Installs to the home screen as "The Forge".
+- `manifest.webmanifest` + `icons/` — lets the site preview install to the home screen as "F2F Preview".
 
 To refresh the site copy after the live site changes:
 `python3 tools/make_preview.py ../Website/index.html`

@@ -22,13 +22,13 @@ def rep(old, new, count=1):
 s = re.sub(r'<link rel="manifest"[^>]*>\s*', '', s)
 rep('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
 LIVE = "https://forge2forge.com/"
-s = s.replace('href="icons/', 'href="'+LIVE+'icons/').replace('src="icons/', 'src="'+LIVE+'icons/')
+# icons are copied into this repo's icons/ folder, so relative paths work as-is
 rep('poster="forge-bg-poster.jpg"', 'poster="'+LIVE+'forge-bg-poster.jpg"')
 rep('data-src="forge-bg.mp4"', 'data-src="'+LIVE+'forge-bg.mp4"')
 
 
 # --- Share button: share the preview link and its own QR code, not the live site
-rep('src="'+LIVE+'icons/qr.png"', 'src="qr-preview.png?v=1"')
+rep('src="icons/qr.png"', 'src="qr-preview.png?v=1"')
 rep('id="shareTitle">Share Forge2Forge', 'id="shareTitle">Share the Preview')
 rep('<p class="qr-url">forge2forge.com</p>', '<p class="qr-url">preview.forge2forge.com</p>')
 rep("const url='https://forge2forge.com/';", "const url='https://preview.forge2forge.com/';")
@@ -38,7 +38,7 @@ rep("const data={title:'Forge2Forge',text:'Just a couple of messed-up guys, livi
 
 # --- footer: trademark claim and confidential-beta line
 s = re.sub(r'<small>&copy; <span id="yr"></span> Forge2Forge\. All glory to God\..*?</small>',
-  '<small>&copy; <span id="yr"></span> Forge2Forge&trade;. All glory to God. All rights reserved.<br>Confidential beta preview &mdash; please don&#39;t share without permission. &nbsp;&middot;&nbsp; <a href="#" class="share-app app-link">Share the preview</a></small>', s, count=1, flags=re.S)
+  '<small>&copy; <span id="yr"></span> Forge2Forge&trade;. All glory to God. All rights reserved.<br>Confidential beta preview &mdash; please don&#39;t share without permission. &nbsp;&middot;&nbsp; <a href="#" class="get-app app-link">Get the App</a> &nbsp;&middot;&nbsp; <a href="#" class="share-app app-link">Share the preview</a></small>', s, count=1, flags=re.S)
 if 'Confidential beta preview' not in s: sys.exit('footer not replaced')
 # --- Forge2Forge(TM) in the page title
 s = s.replace('<title>Forge2Forge Podcast</title>', '<title>Forge2Forge&trade; Podcast &middot; Preview</title>', 1)
@@ -52,6 +52,15 @@ s = s.replace('<meta name="apple-mobile-web-app-title" content="Forge2Forge">', 
 
 # --- home-screen status bar: solid black so the Preview bar and menu are never under the clock/battery
 s = s.replace('<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">', '<meta name="apple-mobile-web-app-status-bar-style" content="black">', 1)
+
+# --- installable preview: its own manifest and icons (name "F2F Preview"), Get the App turned back on
+rep('<head>\n<meta name="robots"', '<head>\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="robots"')
+
+# --- Get the App box: talk about the preview app
+s = s.replace('id="appTitle">Get the Forge2Forge App', 'id="appTitle">Get the Preview App', 1)
+s = s.replace('<p>The Forge2Forge shield will show up on your home screen like any other app.</p>', '<p>A shield named <b>F2F Preview</b> will show up on your home screen. Tap the round arrow at the top to get the newest version anytime.</p>', 1)
+s = s.replace('<p>The Forge2Forge shield will show up with your other apps.</p>', '<p>A shield named <b>F2F Preview</b> will show up with your other apps. Tap the round arrow at the top to get the newest version anytime.</p>', 1)
+s = s.replace('Open <b>forge2forge.com</b> on your iPhone or Android phone', 'Open <b>preview.forge2forge.com</b> on your iPhone or Android phone', 1)
 # --- switch off auto-update, install, service worker and notifications
 rep("async function check(){", "async function check(){return;")
 rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")
@@ -100,7 +109,7 @@ rep('<section id="contact">', SECTION + '<section id="contact">')
 # --- preview bar, feedback button and feedback form
 EXTRA_CSS = '''
 <style>
-.get-app,.notify-btn{display:none!important}
+.notify-btn{display:none!important}
 .pv-bar{position:fixed;top:0;left:0;right:0;z-index:1000;height:26px;display:flex;align-items:center;justify-content:center;gap:8px;
   font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.74rem;
   color:#dfe9ff;background:rgba(32,44,70,.96);border-bottom:1px solid rgba(150,180,255,.35)}
