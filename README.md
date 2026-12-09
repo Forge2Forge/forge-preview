@@ -19,3 +19,6 @@ To refresh the site copy after the live site changes:
 `python3 tools/make_preview.py ../Website/index.html`
 
 The live site (Forge2Forge/Website) is never changed by this repo.
+
+## Publishing an update
+After any change, run `python3 tools/stamp.py` before pushing. It gives the pages a new build number, and open copies (including home-screen apps) reload themselves to the newest version.

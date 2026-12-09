@@ -447,6 +447,8 @@ a.pv-card:hover{transform:translateY(-3px)}
 .pv-send{width:100%;justify-content:center;margin-top:1rem}
 .pv-note{text-align:center;font-size:.78rem;color:#6f6a64;margin-top:.6rem}
 </style>
+<meta name="forge-build" content="20261209150920">
+<script>/* auto-update: reload when a newer build is live */(function(){var M=document.querySelector('meta[name="forge-build"]');if(!M)return;var cur=M.content,busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/name="forge-build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k='forge-build-tried';try{if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1])}catch(e){}var q=new URLSearchParams(location.search);q.delete('vchk');q.set('r',m[1]);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(function(){}).then(function(){busy=0})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});addEventListener('pageshow',function(e){if(e.persisted)chk()});})();</script>
 </head>
 <body>
 
