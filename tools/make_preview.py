@@ -35,6 +35,14 @@ rep("const url='https://forge2forge.com/';", "const url='https://preview.forge2f
 rep("const data={title:'Forge2Forge',text:'Just a couple of messed-up guys, livin’ in a messed-up world, talkin’ about how we do it all for the glory of God.',url};",
     "const data={title:'Forge2Forge Preview',text:'Help us test the new Forge from Forge2Forge. Sample data only — tap Feedback to tell us what you think.',url};")
 
+
+# --- footer: trademark claim and confidential-beta line
+s = re.sub(r'<small>&copy; <span id="yr"></span> Forge2Forge\. All glory to God\..*?</small>',
+  '<small>&copy; <span id="yr"></span> Forge2Forge&trade;. All glory to God. All rights reserved.<br>Confidential beta preview &mdash; please don&#39;t share without permission. &nbsp;&middot;&nbsp; <a href="#" class="share-app app-link">Share the preview</a></small>', s, count=1, flags=re.S)
+if 'Confidential beta preview' not in s: sys.exit('footer not replaced')
+# --- Forge2Forge(TM) in the page title
+s = s.replace('<title>Forge2Forge Podcast</title>', '<title>Forge2Forge&trade; Podcast &middot; Preview</title>', 1)
+
 # --- switch off auto-update, install, service worker and notifications
 rep("async function check(){", "async function check(){return;")
 rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")
@@ -62,6 +70,7 @@ SECTION = '''
       <a href="forge/" class="plate pv-card"><b>Never alone</b><span>"I'm in the fire" alerts your brothers, your pastor, or crisis help in one tap.</span></a>
     </div>
     <div class="pv-beta reveal"><b>&#9888; Beta test &middot; feedback only</b>This is a test version for feedback. Please don't enter real or sensitive information &mdash; use made-up names and answers. Nothing you type is sent to us or stored on any server; it stays only on your own phone.</div>
+    <p class="pv-conf reveal"><b>Confidential beta.</b> Forge2Forge&trade; and The Forge are works in progress by Forge2Forge. &copy; 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing &mdash; please don't share the link, screenshots, or ideas from it without permission.</p>
     <div class="pv-ctas reveal">
       <a class="btn btn-fire pv-big" href="forge/">&#128293; Start or Join a Forge</a>
     </div>
@@ -96,6 +105,7 @@ body{padding-top:26px}
 .pv-small{text-align:center;color:var(--muted);font-size:.9rem;margin-top:1rem}
 .pv-small a{color:var(--flame)}
 .pv-beta{max-width:640px;margin:1.4rem auto 0;padding:.9rem 1.1rem;border-radius:10px;font-size:.92rem;line-height:1.5;color:#e7eeff;background:rgba(40,52,80,.6);border:1px solid rgba(150,180,255,.45);text-align:left}
+.pv-conf{max-width:640px;margin:.9rem auto 0;font-size:.8rem;line-height:1.5;color:var(--muted);text-align:center}
 .pv-beta b{display:block;font-family:'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;font-size:.82rem;color:#bcd0ff;margin-bottom:.25rem}
 .pv-h-link{text-decoration:none;color:inherit;display:inline-block}
 .pv-h-link:hover h2{filter:brightness(1.15)}

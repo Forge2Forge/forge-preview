@@ -312,6 +312,8 @@ body.sis{background:radial-gradient(ellipse at 50% 110%,rgba(255,61,142,.22),tra
   color:#e7eeff;background:rgba(40,52,80,.6);border:1px solid rgba(150,180,255,.45)}
 .beta b{display:block;font-family:'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;font-size:.8rem;color:#bcd0ff;margin-bottom:4px}
 body.authui .fbk{display:none}
+.conf{font-size:.74rem;line-height:1.45;color:var(--dim);margin-top:18px;text-align:center}
+.conf b{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -324,7 +326,8 @@ body.authui .fbk{display:none}
   </header>
   <div class="previewbar">Preview · sample data only · don't type anything real</div>
   <main id="view"></main>
-  <div class="proto">Prototype — sample people, nothing leaves this page. <button data-a="reset">Reset demo</button><div style="margin-top:8px;font-size:.68rem">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</div></div>
+  <div class="proto">Prototype — sample people, nothing leaves this page. <button data-a="reset">Reset demo</button><div style="margin-top:8px;font-size:.7rem"><b>Confidential beta.</b> Forge2Forge™ and The Forge are works in progress by Forge2Forge. © 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing — please don't share the link, screenshots, or ideas from it without permission.</div>
+<div style="margin-top:8px;font-size:.68rem">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</div></div>
 </div>
 
 <nav id="nav">
@@ -599,14 +602,15 @@ function renderLock(){
     return;
   }
   if(AUTH==="welcome") I.innerHTML = PB+`${shield}<h1 class="gold" style="margin-top:10px;font-size:2rem">THE FORGE</h1>
-    <div class="from">from Forge2Forge</div>
+    <div class="from">from Forge2Forge™</div>
     <p class="muted" style="margin:16px 0 18px">A private place for small groups to build a plan, check in every day and keep each other honest — before, during and after Re:generation.</p>
     <div class="beta"><b>⚠ Beta test · feedback only</b>This is a test version for feedback. Please don't enter real or sensitive information — use made-up names and answers. Nothing you type is sent to us or stored on any server; it stays only on this phone and is erased when you tap "Reset demo."</div>
     <button class="btn primary block" data-a="auth" data-v="signup">Create my account</button>
     ${S.user?`<button class="btn ghost block" style="margin-top:10px" data-a="auth" data-v="signin">Sign in</button>`:''}
     <p class="muted small" style="margin:26px 0 0"><i>"Iron sharpens iron, and one man sharpens another."</i> — Proverbs 27:17 (ESV)</p>${verseLinks("Proverbs 27:17")}
     <button class="tiny muted" style="margin-top:12px;text-decoration:underline;display:block;margin-left:auto;margin-right:auto" data-a="feedback">💡 Send feedback</button>
-    <a class="tiny muted" style="margin-top:14px;display:inline-block" href="../">← Back to the Forge2Forge site</a>`;
+    <a class="tiny muted" style="margin-top:14px;display:inline-block" href="../">← Back to the Forge2Forge site</a>
+    <div class="conf"><b>Confidential beta.</b> Forge2Forge™ and The Forge are works in progress by Forge2Forge. © 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing — please don't share the link, screenshots, or ideas from it without permission.</div>`;
   if(AUTH==="signup") I.innerHTML = `${shield}<h2 class="gold" style="margin-top:8px">Create your account</h2>
     <div class="form">
       <span class="label">Your name</span><input type="text" id="su_name" placeholder="First name and last initial" value="${esc(SIGNUP.name||"")}">
