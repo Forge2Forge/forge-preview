@@ -26,6 +26,15 @@ s = s.replace('href="icons/', 'href="'+LIVE+'icons/').replace('src="icons/', 'sr
 rep('poster="forge-bg-poster.jpg"', 'poster="'+LIVE+'forge-bg-poster.jpg"')
 rep('data-src="forge-bg.mp4"', 'data-src="'+LIVE+'forge-bg.mp4"')
 
+
+# --- Share button: share the preview link and its own QR code, not the live site
+rep('src="'+LIVE+'icons/qr.png"', 'src="qr-preview.png?v=1"')
+rep('id="shareTitle">Share Forge2Forge', 'id="shareTitle">Share the Preview')
+rep('<p class="qr-url">forge2forge.com</p>', '<p class="qr-url">preview.forge2forge.com</p>')
+rep("const url='https://forge2forge.com/';", "const url='https://preview.forge2forge.com/';")
+rep("const data={title:'Forge2Forge',text:'Just a couple of messed-up guys, livin’ in a messed-up world, talkin’ about how we do it all for the glory of God.',url};",
+    "const data={title:'Forge2Forge Preview',text:'Help us test the new Forge from Forge2Forge. Sample data only — tap Feedback to tell us what you think.',url};")
+
 # --- switch off auto-update, install, service worker and notifications
 rep("async function check(){", "async function check(){return;")
 rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")

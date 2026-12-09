@@ -709,14 +709,14 @@ a.pv-card:hover{transform:translateY(-3px)}
 <div class="app-modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
   <div class="app-card plate">
     <button class="app-x" type="button" aria-label="Close">&times;</button>
-    <h3 id="shareTitle">Share Forge2Forge</h3>
+    <h3 id="shareTitle">Share the Preview</h3>
     <p class="qr-note">Have them point their phone camera here:</p>
-    <img src="https://forge2forge.com/icons/qr.png" alt="QR code for forge2forge.com" class="qr-img">
+    <img src="qr-preview.png?v=1" alt="QR code for forge2forge.com" class="qr-img">
     <div class="share-btns">
       <button class="btn btn-fire" type="button" id="shareSend">Send Link</button>
       <button class="btn btn-steel" type="button" id="shareCopy">Copy Link</button>
     </div>
-    <p class="qr-url">forge2forge.com</p>
+    <p class="qr-url">preview.forge2forge.com</p>
   </div>
 </div>
 <div class="app-modal" id="appModal" role="dialog" aria-modal="true" aria-labelledby="appTitle" hidden>
@@ -972,8 +972,8 @@ document.getElementById('contactForm').addEventListener('submit',e=>{
 (()=>{
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   if(standalone)document.body.classList.add('is-app');
-  const url='https://forge2forge.com/';
-  const data={title:'Forge2Forge',text:'Just a couple of messed-up guys, livin’ in a messed-up world, talkin’ about how we do it all for the glory of God.',url};
+  const url='https://preview.forge2forge.com/';
+  const data={title:'Forge2Forge Preview',text:'Help us test the new Forge from Forge2Forge. Sample data only — tap Feedback to tell us what you think.',url};
   const toast=document.getElementById('toast'), m=document.getElementById('shareModal');
   const say=x=>{toast.textContent=x;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2600)};
   const send=document.getElementById('shareSend');
