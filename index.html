@@ -407,9 +407,12 @@ a.pv-card{text-decoration:none;color:inherit;transition:transform .2s,box-shadow
 a.pv-card:hover{transform:translateY(-3px)}
 .pv-two{display:flex;flex-direction:column;gap:.7rem;align-items:center;width:100%;flex-basis:100%;margin-top:.2rem}
 .pv-two .btn small{font-size:.8em;opacity:.85;margin-left:.25rem;letter-spacing:.08em}
-.pv-men{border-color:rgba(255,166,43,.65)!important;color:#ffd27a!important}
-.pv-women{border-color:#ff7ab3!important;color:#ffc2de!important;box-shadow:0 0 18px rgba(255,95,162,.25)}
-.pv-women:hover{background:rgba(255,95,162,.12)!important}
+.pv-men,.pv-women{-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border-radius:10px!important;border-width:1px!important}
+.pv-men{background:linear-gradient(180deg,rgba(255,190,90,.34),rgba(255,106,26,.20))!important;border-color:rgba(255,200,120,.75)!important;color:#fff1d6!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 22px rgba(255,106,26,.18),0 8px 26px rgba(255,106,26,.30)!important;text-shadow:0 1px 6px rgba(120,40,0,.6)}
+.pv-women{background:linear-gradient(180deg,rgba(255,170,215,.34),rgba(255,61,142,.20))!important;border-color:rgba(255,170,215,.8)!important;color:#ffe9f3!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 22px rgba(255,61,142,.18),0 8px 26px rgba(255,61,142,.30)!important;text-shadow:0 1px 6px rgba(110,0,50,.6)}
+.pv-men:hover,.pv-women:hover{filter:brightness(1.12)}
 .pv-two-big{gap:1rem}
 .pv-l1{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
 .pv-flame{width:1.15em;height:1.15em;flex:none;vertical-align:-.15em;filter:drop-shadow(0 0 4px rgba(255,95,162,.7))}
@@ -485,34 +488,6 @@ a.pv-card:hover{transform:translateY(-3px)}
   </div>
 
 </header>
-
-<div class="hot-bar"></div>
-
-
-<section id="start-a-forge">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">New &middot; Preview</div>
-      <a href="forge/" class="pv-h-link"><h2>Start or Join a Forge</h2></a>
-      <p>A private place for 4&ndash;6 brothers (or sisters) to build a plan, check in every day and keep each other honest &mdash; before, during and after Re:generation.</p>
-    </div>
-    <div class="pv-grid reveal">
-      <a href="forge/" class="plate pv-card"><b>Build your plan</b><span>Name what's in the fire, pick your daily commitments and boundaries, and anchor it in Scripture.</span></a>
-      <a href="forge/" class="plate pv-card"><b>Check in every day</b><span>Thirty seconds: how'd you do, and how hot is the fire? Your Forge sees it.</span></a>
-      <a href="forge/" class="plate pv-card"><b>Answer together</b><span>One honest question a day. Nobody sees the answers until they post their own.</span></a>
-      <a href="forge/" class="plate pv-card"><b>Never alone</b><span>"I'm in the fire" alerts your brothers, your pastor, or crisis help in one tap.</span></a>
-    </div>
-    <div class="pv-beta reveal"><b>&#9888; Beta test &middot; feedback only</b>This is a test version for feedback. Please don't enter real or sensitive information &mdash; use made-up names and answers. Nothing you type is sent to us or stored on any server; it stays only on your own phone.</div>
-    <p class="pv-conf reveal"><b>Confidential beta.</b> Forge2Forge&trade; and The Forge are works in progress by Forge2Forge. &copy; 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing &mdash; please don't share the link, screenshots, or ideas from it without permission.</p>
-    <div class="pv-ctas reveal">
-      <div class="pv-two pv-two-big">
-        <a class="btn btn-fire pv-big" href="forge/?side=b"><span class="pv-l1">&#128293; Start or Join a Forge</span> <small>(For Men)</small></a>
-        <a class="btn pv-big pv-women-solid" href="forge/?side=s"><span class="pv-l1"><svg class="pv-flame" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pvpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6e8"/><stop offset=".5" stop-color="#ff5fa2"/><stop offset="1" stop-color="#b81f66"/></linearGradient></defs><path fill="url(#pvpf)" d="M12 23c4.4 0 7.5-3 7.5-7.2 0-4.4-3.3-6.6-4.6-10.8-1.9 1.7-2.9 3.8-2.9 5.8-1-1-1.7-2.2-1.9-3.9C7.6 9.3 4.5 12.6 4.5 15.8 4.5 20 7.6 23 12 23z"/></svg> Start or Join a Forge</span> <small>(For Women)</small></a>
-      </div>
-    </div>
-    <p class="pv-small reveal">Free &middot; private &middot; brothers with brothers, sisters with sisters. &nbsp;<a href="#" data-pvfb>Send feedback</a></p>
-  </div>
-</section>
 
 <div class="hot-bar"></div>
 
@@ -669,6 +644,34 @@ a.pv-card:hover{transform:translateY(-3px)}
       <div class="step plate reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M1 6h14V5h8v5h-4c-2 0-3 1.2-3 3v1.5h2.5V17h1.5v2H4v-2h1.5v-2.5H8V13c0-1.6-1.6-2.6-3.5-3C2.6 9.6 1.3 8 1 6z"/></svg></div><div class="num">03</div><h3>The Shaping</h3><p>Little by little, the rough edges get worked out and something stronger takes shape.</p></div>
       <div class="step plate reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 4V1L7.5 5.5 12 10V7a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z"/></svg></div><div class="num">04</div><h3>The Next Forge</h3><p>Then it's back into the fire. From one forge to the next, for the glory of God.</p></div>
     </div>
+  </div>
+</section>
+
+<div class="hot-bar"></div>
+
+
+<section id="start-a-forge">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">New &middot; Preview</div>
+      <a href="forge/" class="pv-h-link"><h2>Start or Join a Forge</h2></a>
+      <p>A private place for 4&ndash;6 brothers (or sisters) to build a plan, check in every day and keep each other honest &mdash; before, during and after Re:generation.</p>
+    </div>
+    <div class="pv-grid reveal">
+      <a href="forge/" class="plate pv-card"><b>Build your plan</b><span>Name what's in the fire, pick your daily commitments and boundaries, and anchor it in Scripture.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Check in every day</b><span>Thirty seconds: how'd you do, and how hot is the fire? Your Forge sees it.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Answer together</b><span>One honest question a day. Nobody sees the answers until they post their own.</span></a>
+      <a href="forge/" class="plate pv-card"><b>Never alone</b><span>"I'm in the fire" alerts your brothers, your pastor, or crisis help in one tap.</span></a>
+    </div>
+    <div class="pv-beta reveal"><b>&#9888; Beta test &middot; feedback only</b>This is a test version for feedback. Please don't enter real or sensitive information &mdash; use made-up names and answers. Nothing you type is sent to us or stored on any server; it stays only on your own phone.</div>
+    <p class="pv-conf reveal"><b>Confidential beta.</b> Forge2Forge&trade; and The Forge are works in progress by Forge2Forge. &copy; 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing &mdash; please don't share the link, screenshots, or ideas from it without permission.</p>
+    <div class="pv-ctas reveal">
+      <div class="pv-two pv-two-big">
+        <a class="btn btn-fire pv-big" href="forge/?side=b"><span class="pv-l1">&#128293; Start or Join a Forge</span> <small>(For Men)</small></a>
+        <a class="btn pv-big pv-women-solid" href="forge/?side=s"><span class="pv-l1"><svg class="pv-flame" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pvpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6e8"/><stop offset=".5" stop-color="#ff5fa2"/><stop offset="1" stop-color="#b81f66"/></linearGradient></defs><path fill="url(#pvpf)" d="M12 23c4.4 0 7.5-3 7.5-7.2 0-4.4-3.3-6.6-4.6-10.8-1.9 1.7-2.9 3.8-2.9 5.8-1-1-1.7-2.2-1.9-3.9C7.6 9.3 4.5 12.6 4.5 15.8 4.5 20 7.6 23 12 23z"/></svg> Start or Join a Forge</span> <small>(For Women)</small></a>
+      </div>
+    </div>
+    <p class="pv-small reveal">Free &middot; private &middot; brothers with brothers, sisters with sisters. &nbsp;<a href="#" data-pvfb>Send feedback</a></p>
   </div>
 </section>
 
@@ -1139,8 +1142,8 @@ document.getElementById('contactForm').addEventListener('submit',e=>{
 </div>
 <script>
 (()=>{
-  const SECTIONS=[["top","Home / top of page"],["start-a-forge","Start a Forge"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
-    ["watch","All episodes"],["process","The Forge (process)"],["contact","Contact"],["","Whole site"]];
+  const SECTIONS=[["top","Home / top of page"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
+    ["watch","All episodes"],["process","The Forge (process)"],["start-a-forge","Start a Forge"],["contact","Contact"],["","Whole site"]];
   const m=document.getElementById('pvModal'), sel=document.getElementById('pvSection'), txt=document.getElementById('pvText'), nm=document.getElementById('pvName');
   sel.innerHTML=SECTIONS.map(([id,t])=>`<option value="${t}">${t}</option>`).join('');
   let type='Idea';

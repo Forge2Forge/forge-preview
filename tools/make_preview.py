@@ -92,7 +92,7 @@ SECTION = '''
 <div class="hot-bar"></div>
 
 '''
-rep('<section class="about" id="about">', SECTION + '<section class="about" id="about">')
+rep('<section id="contact">', SECTION + '<section id="contact">')
 
 # --- preview bar, feedback button and feedback form
 EXTRA_CSS = '''
@@ -124,9 +124,12 @@ a.pv-card{text-decoration:none;color:inherit;transition:transform .2s,box-shadow
 a.pv-card:hover{transform:translateY(-3px)}
 .pv-two{display:flex;flex-direction:column;gap:.7rem;align-items:center;width:100%;flex-basis:100%;margin-top:.2rem}
 .pv-two .btn small{font-size:.8em;opacity:.85;margin-left:.25rem;letter-spacing:.08em}
-.pv-men{border-color:rgba(255,166,43,.65)!important;color:#ffd27a!important}
-.pv-women{border-color:#ff7ab3!important;color:#ffc2de!important;box-shadow:0 0 18px rgba(255,95,162,.25)}
-.pv-women:hover{background:rgba(255,95,162,.12)!important}
+.pv-men,.pv-women{-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border-radius:10px!important;border-width:1px!important}
+.pv-men{background:linear-gradient(180deg,rgba(255,190,90,.34),rgba(255,106,26,.20))!important;border-color:rgba(255,200,120,.75)!important;color:#fff1d6!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 22px rgba(255,106,26,.18),0 8px 26px rgba(255,106,26,.30)!important;text-shadow:0 1px 6px rgba(120,40,0,.6)}
+.pv-women{background:linear-gradient(180deg,rgba(255,170,215,.34),rgba(255,61,142,.20))!important;border-color:rgba(255,170,215,.8)!important;color:#ffe9f3!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 22px rgba(255,61,142,.18),0 8px 26px rgba(255,61,142,.30)!important;text-shadow:0 1px 6px rgba(110,0,50,.6)}
+.pv-men:hover,.pv-women:hover{filter:brightness(1.12)}
 .pv-two-big{gap:1rem}
 .pv-l1{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
 .pv-flame{width:1.15em;height:1.15em;flex:none;vertical-align:-.15em;filter:drop-shadow(0 0 4px rgba(255,95,162,.7))}
@@ -178,8 +181,8 @@ FEEDBACK_HTML = '''
 </div>
 <script>
 (()=>{
-  const SECTIONS=[["top","Home / top of page"],["start-a-forge","Start a Forge"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
-    ["watch","All episodes"],["process","The Forge (process)"],["contact","Contact"],["","Whole site"]];
+  const SECTIONS=[["top","Home / top of page"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
+    ["watch","All episodes"],["process","The Forge (process)"],["start-a-forge","Start a Forge"],["contact","Contact"],["","Whole site"]];
   const m=document.getElementById('pvModal'), sel=document.getElementById('pvSection'), txt=document.getElementById('pvText'), nm=document.getElementById('pvName');
   sel.innerHTML=SECTIONS.map(([id,t])=>`<option value="${t}">${t}</option>`).join('');
   let type='Idea';
