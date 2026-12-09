@@ -831,8 +831,11 @@ function openCreate(addOnly){
     <div class="label" style="margin-top:14px">Invite ${w.sibs} you know</div>
     <input type="text" id="fsearch" placeholder="Exact username, email or phone" value="${esc(SEARCH)}" autocapitalize="off" autocomplete="off">
     <div class="tiny muted" style="margin-top:6px">For privacy, nobody can browse who's on the Forge. Type their exact username, or their email or phone to send an invite. They have to accept before they're in.</div>
-    <div class="tiny muted" style="margin-top:4px"><i>Demo usernames: ${DIRECTORY[S.user.side].map(p=>p.handle).join(", ")}</i></div>
     <div id="results">${result}</div>
+    <div class="label" style="margin-top:14px">Sample ${w.sibs} for testing</div>
+    <div class="tiny muted" style="margin-bottom:4px">Preview only: these are made-up people so you can try it out. Tap Add. The real app won't show a list like this.</div>
+    ${DIRECTORY[S.user.side].filter(p=>!(addOnly&&inForge.find(m=>m.id===p.id))).map(p=>`<div class="member"><div class="av">${esc(p.name[0])}</div><div class="h"><b>${esc(p.name)}</b> <span class="tiny muted">@${esc(p.handle)}</span></div>
+      ${PICK.includes(p.id)?`<button class="btn sm primary" data-a="unpick" data-id="${p.id}">✓ Added</button>`:`<button class="btn sm ghost" data-a="pick" data-id="${p.id}">Add</button>`}</div>`).join("")}
     ${picked.length?`<div class="label" style="margin-top:14px">Requests to send</div>${picked.map(p=>`<div class="member"><div class="av">${p.invite?'✉':esc(p.name[0])}</div><div class="h"><b>${esc(p.name)}</b> <span class="tiny muted">${p.invite?'invite':'@'+esc(p.handle)}</span></div><button class="x" data-a="unpick" data-id="${esc(p.id)}">✕</button></div>`).join("")}`:''}
     <div class="small" style="margin-top:12px"><b>${PICK.length}</b> selected · a Forge is 4–6 people including you</div>
     <button class="btn primary block" style="margin-top:12px" data-a="${addOnly?'sendinvites':'tocovenant'}" ${PICK.length?'':'disabled'}>${addOnly?'Send requests':'Next: the covenant'}</button>`;
@@ -1230,8 +1233,8 @@ document.addEventListener("click",e=>{
     case "newforge": openStartOrJoin(); break;
     case "create": PICK=[]; PICK.fname=""; SEARCH=""; openCreate(false); break;
     case "addmore": PICK=[]; SEARCH=""; openCreate(true); break;
-    case "pick": {const adding=!$("#fname"); if((adding?MEM().length:0)+PICK.length>=5){toast("A Forge tops out at 6 people");break;} PICK.push(id); SEARCH=""; openCreate(adding); setTimeout(()=>$("#fsearch")?.focus(),0); break;}
-    case "unpick": PICK=PICK.filter(x=>x!==id); openCreate(!$("#fname")); break;
+    case "pick": {const adding=!$("#fname"); if((adding?MEM().length:0)+PICK.length>=5){toast("A Forge tops out at 6 people");break;} const typed=!!SEARCH.trim(), sc=$("#sheet").scrollTop; PICK.push(id); SEARCH=""; openCreate(adding); $("#sheet").scrollTop=sc; if(typed) setTimeout(()=>$("#fsearch")?.focus(),0); break;}
+    case "unpick": {const sc=$("#sheet").scrollTop; PICK=PICK.filter(x=>x!==id); openCreate(!$("#fname")); $("#sheet").scrollTop=sc; break;}
     case "tocovenant": PICK.fname=($("#fname").value||"").trim(); if(!PICK.fname){toast("Give your Forge a name");break;} openCovenant("docreate"); break;
     case "docreate": {if(!$("#cov").checked){toast("Agree to the covenant first");break;}
       S.forges.push(newForge(PICK.fname, PICK.map(pid=>mkMember(pid,true)))); S.cur=S.forges.length-1; VIEW="forge";
