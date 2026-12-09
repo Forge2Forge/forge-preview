@@ -355,6 +355,11 @@ body.authui .app, body.authui nav, body.authui .fab{visibility:hidden}
 .sis .seg button.on.p{background:rgba(201,160,255,.16);color:#d4b3ff}
 .sis .week div.y{background:rgba(201,160,255,.15);color:#d4b3ff;border-color:rgba(201,160,255,.3)}
 .sis .ans{border-color:rgba(217,163,185,.12)}
+
+nav{grid-template-columns:repeat(5,1fr)!important}
+nav button,nav .navlink{font-size:.68rem!important}
+nav .navlink{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--dim);font-family:'Barlow Condensed';font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+nav .navlink svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 </style>
 </head>
 <body>
@@ -371,7 +376,7 @@ body.authui .app, body.authui nav, body.authui .fab{visibility:hidden}
   <div class="previewbar">Preview · sample data only · don't type anything real</div>
   </header>
   <main id="view"></main>
-  <div class="proto">Prototype — sample people, nothing leaves this page. <button data-a="reset">Reset demo</button><div style="margin-top:8px;font-size:.7rem"><b>Confidential beta.</b> Forge2Forge™ and The Forge are works in progress by Forge2Forge. © 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing — please don't share the link, screenshots, or ideas from it without permission.</div>
+  <div class="proto"><a href="../#latest" style="color:var(--muted)">← Back to Forge2Forge episodes</a><br>Prototype — sample people, nothing leaves this page. <button data-a="reset">Reset demo</button><div style="margin-top:8px;font-size:.7rem"><b>Confidential beta.</b> Forge2Forge™ and The Forge are works in progress by Forge2Forge. © 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing — please don't share the link, screenshots, or ideas from it without permission.</div>
 <div style="margin-top:8px;font-size:.68rem">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</div></div>
 </div>
 
@@ -380,6 +385,7 @@ body.authui .app, body.authui nav, body.authui .fab{visibility:hidden}
   <button data-go="today"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Question</button>
   <button data-go="plan"><svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>My Plan</button>
   <button data-go="checkin"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/></svg>Check-in</button>
+  <a class="navlink" href="../#latest"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Episodes</a>
 </nav>
 
 <button class="fab hidden" id="fab" data-a="openchat" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
