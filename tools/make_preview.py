@@ -1,0 +1,153 @@
+"""Builds the preview copy of forge2forge.com.
+
+Usage: python3 tools/make_preview.py /path/to/Website/index.html
+Writes index.html at the root of this repo: the live site, plus
+- a "Preview" bar, a Start a Forge link and section, and a Feedback button
+- no app install, no auto-update, no service worker, no notifications
+- big files (video, icons) loaded from the live site instead of copied
+"""
+import sys, re, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+src = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+s = src
+
+def rep(old, new, count=1):
+    global s
+    if old not in s:
+        sys.exit(f"Could not find: {old[:80]!r}")
+    s = s.replace(old, new, count)
+
+# --- head: no manifest, no search engines, live-site icons
+s = re.sub(r'<link rel="manifest"[^>]*>\s*', '', s)
+rep('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+s = s.replace('href="icons/', 'href="/icons/').replace('src="icons/', 'src="/icons/')
+rep('poster="forge-bg-poster.jpg"', 'poster="/forge-bg-poster.jpg"')
+rep('data-src="forge-bg.mp4"', 'data-src="/forge-bg.mp4"')
+
+# --- switch off auto-update, install, service worker and notifications
+rep("async function check(){", "async function check(){return;")
+rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")
+rep("if(live&&supported){", "if(false){")
+
+# --- menu link
+rep('<a href="#contact">Contact</a>\n    </div>', '<a href="forge/" class="pv-forge-link">Start a Forge</a>\n      <a href="#contact">Contact</a>\n    </div>')
+
+# --- Start a Forge section, before Contact
+SECTION = '''
+<section id="start-a-forge">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">New &middot; Preview</div>
+      <h2>Start or Join a Forge</h2>
+      <p>A private place for 4&ndash;6 brothers (or sisters) to build a plan, check in every day and keep each other honest &mdash; before, during and after Re:generation.</p>
+    </div>
+    <div class="pv-grid reveal">
+      <div class="plate pv-card"><b>Build your plan</b><span>Name what's in the fire, pick your daily commitments and boundaries, and anchor it in Scripture.</span></div>
+      <div class="plate pv-card"><b>Check in every day</b><span>Thirty seconds: how'd you do, and how hot is the fire? Your Forge sees it.</span></div>
+      <div class="plate pv-card"><b>Answer together</b><span>One honest question a day. Nobody sees the answers until they post their own.</span></div>
+      <div class="plate pv-card"><b>Never alone</b><span>"I'm in the fire" alerts your brothers, your pastor, or crisis help in one tap.</span></div>
+    </div>
+    <div class="pv-ctas reveal">
+      <a class="btn btn-fire" href="forge/">Open the Forge</a>
+      <button class="btn btn-steel" type="button" data-pvfb>Send Feedback</button>
+    </div>
+  </div>
+</section>
+
+<div class="hot-bar"></div>
+
+'''
+rep('<section id="contact">', SECTION + '<section id="contact">')
+
+# --- preview bar, feedback button and feedback form
+EXTRA_CSS = '''
+<style>
+.get-app,.notify-btn,#refreshBtn{display:none!important}
+.pv-bar{position:fixed;top:0;left:0;right:0;z-index:1000;height:26px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.74rem;
+  color:#dfe9ff;background:rgba(32,44,70,.96);border-bottom:1px solid rgba(150,180,255,.35)}
+body{padding-top:26px}
+#nav{top:26px!important}
+.pv-forge-link{color:var(--flame)!important}
+@media (min-width:861px){#links{gap:1.25rem}#links a{white-space:nowrap;letter-spacing:.1em}}
+@media (min-width:861px) and (max-width:1100px){#links{gap:.7rem}#links a{font-size:.8rem;letter-spacing:.05em}}
+@media (max-width:860px){#links{top:98px}}
+.pv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+.pv-card{padding:1.2rem 1.2rem 1.3rem;display:flex;flex-direction:column;gap:.45rem}
+.pv-card b{font-family:Cinzel,serif;font-size:1.05rem;color:#ffd27a}
+.pv-card span{color:var(--muted);font-size:.95rem;line-height:1.45}
+.pv-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+@media (max-width:900px){.pv-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.pv-grid{grid-template-columns:1fr}}
+.pv-fbk{position:fixed;z-index:80;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));height:42px;padding:0 15px;border-radius:21px;
+  display:flex;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;
+  color:#dfe9ff;background:rgba(32,44,70,.94);border:1px solid rgba(150,180,255,.45);box-shadow:0 6px 16px rgba(0,0,0,.5);cursor:pointer}
+.pv-modal{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
+.pv-modal[hidden]{display:none}
+.pv-sheet{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#24201c,#151311);border-top:1px solid rgba(255,166,43,.45);
+  border-radius:18px 18px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));color:#ece8e3;font-family:Barlow,system-ui,sans-serif}
+@media (min-width:700px){.pv-modal{align-items:center}.pv-sheet{border-radius:16px;border:1px solid rgba(255,166,43,.35)}}
+.pv-sheet h3{font-family:Cinzel,serif;font-size:1.3rem;margin:0;background:linear-gradient(180deg,#fff1c4,#ffb444 55%,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pv-sheet .pv-top{display:flex;justify-content:space-between;align-items:center}
+.pv-sheet .pv-x{background:none;border:0;color:#a8a29b;font-size:1.4rem;cursor:pointer}
+.pv-sheet p{color:#a8a29b;font-size:.92rem;margin:.4rem 0 .9rem}
+.pv-sheet label{display:block;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;color:#c9a878;font-weight:600;margin:.9rem 0 .4rem}
+.pv-opts{display:flex;flex-wrap:wrap;gap:8px}
+.pv-opts button{padding:8px 13px;border-radius:20px;border:1px solid rgba(201,168,120,.3);background:rgba(255,255,255,.02);color:#ece8e3;font:inherit;font-size:.92rem;cursor:pointer}
+.pv-opts button.on{border-color:#ffa62b;background:rgba(255,166,43,.14);color:#ffe2a6}
+.pv-sheet select,.pv-sheet textarea,.pv-sheet input{width:100%;box-sizing:border-box;background:#0e0d0c;border:1px solid rgba(201,168,120,.25);border-radius:10px;padding:10px 12px;color:#ece8e3;font:inherit}
+.pv-send{width:100%;justify-content:center;margin-top:1rem}
+.pv-note{text-align:center;font-size:.78rem;color:#6f6a64;margin-top:.6rem}
+</style>
+'''
+FEEDBACK_HTML = '''
+<div class="pv-bar">Preview &middot; for testers only &middot; <a href="#" data-pvfb style="color:#fff">send feedback</a></div>
+<button class="pv-fbk" type="button" data-pvfb>&#128161; Feedback</button>
+<div class="pv-modal" id="pvModal" hidden>
+  <div class="pv-sheet" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    <div class="pv-top"><h3 id="pvTitle">Send feedback</h3><button class="pv-x" type="button" aria-label="Close" data-pvclose>&times;</button></div>
+    <p>Thanks for testing. Every idea helps &mdash; this goes straight to Jeff and Tyler.</p>
+    <label>What kind?</label>
+    <div class="pv-opts" id="pvTypes"><button type="button" class="on">Idea</button><button type="button">Confusing</button><button type="button">Something broke</button><button type="button">Love this</button></div>
+    <label for="pvSection">About which part?</label>
+    <select id="pvSection"></select>
+    <label for="pvText">Tell us</label>
+    <textarea id="pvText" rows="5" placeholder="What would make this better? What was confusing? What do you love?"></textarea>
+    <input id="pvName" type="text" placeholder="Your name (optional)" style="margin-top:.6rem">
+    <button class="btn btn-fire pv-send" type="button" id="pvSend">Send feedback</button>
+    <div class="pv-note">Opens your email app with your feedback filled in. Just tap Send.</div>
+  </div>
+</div>
+<script>
+(()=>{
+  const SECTIONS=[["top","Home / top of page"],["about","About"],["latest","Newest episodes"],["hosts","Hosts"],["resources","Resources / Find a Church"],
+    ["watch","All episodes"],["process","The Forge (process)"],["start-a-forge","Start a Forge"],["contact","Contact"],["","Whole site"]];
+  const m=document.getElementById('pvModal'), sel=document.getElementById('pvSection'), txt=document.getElementById('pvText'), nm=document.getElementById('pvName');
+  sel.innerHTML=SECTIONS.map(([id,t])=>`<option value="${t}">${t}</option>`).join('');
+  let type='Idea';
+  document.getElementById('pvTypes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    type=b.textContent;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));});
+  function current(){let best='Home / top of page';const mid=innerHeight*0.4;
+    for(const [id,t] of SECTIONS){if(!id)continue;const el=document.getElementById(id);if(!el)continue;
+      if(el.getBoundingClientRect().top<=mid)best=t;}return best;}
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-pvfb]')){e.preventDefault();if(!txt.value)sel.value=current();m.hidden=false;setTimeout(()=>txt.focus(),50);}
+    if(e.target.closest('[data-pvclose]')||e.target===m){m.hidden=true;}
+  });
+  addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true});
+  document.getElementById('pvSend').addEventListener('click',()=>{
+    const t=txt.value.trim(); if(!t){txt.focus();return;}
+    const body=`${t}\\n\\n—\\nType: ${type}\\nPart: ${sel.value}\\nFrom: ${nm.value.trim()||'(no name)'}\\nPage: Forge2Forge site preview\\nDevice: ${navigator.userAgent}`;
+    location.href=`mailto:coupleofmessedupguys@forge2forge.com?subject=${encodeURIComponent('[Forge Preview] '+type+' — Site: '+sel.value)}&body=${encodeURIComponent(body)}`;
+    txt.value=''; m.hidden=true;
+  });
+})();
+</script>
+'''
+rep('</head>', EXTRA_CSS + '</head>')
+idx = s.rfind('</body>')
+s = s[:idx] + FEEDBACK_HTML + s[idx:]
+
+(ROOT / "index.html").write_text(s, encoding="utf-8")
+print("wrote", ROOT / "index.html", len(s), "bytes")

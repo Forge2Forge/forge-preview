@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Forge — Forge2Forge Prototype</title>
+<link rel="icon" href="shield.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Cinzel';src:url('cinzel900.ttf?v=1') format('truetype');font-weight:600 900;font-display:swap}
+:root{
+  --coal:#121110; --coal2:#1a1816; --plate:#211e1b; --plate2:#2a2622;
+  --ember:#ff6a1a; --flame:#ffa62b; --gold:#f5c542; --amber:#ffb547;
+  --text:#ece8e3; --muted:#a8a29b; --dim:#6f6a64; --steel:#8d8f94; --steel-lt:#c9cbcf;
+  --tan:#c9a878; --ok:#7cc576; --warn:#ffb547; --bad:#ff5a4a;
+  --line:rgba(201,168,120,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0a0908;color:var(--text);font-family:Barlow,system-ui,sans-serif;font-size:16px;line-height:1.45}
+body{min-height:100vh;display:flex;justify-content:center;
+  background:radial-gradient(ellipse at 50% 110%,rgba(255,106,26,.22),transparent 55%),radial-gradient(ellipse at 50% -20%,rgba(255,166,43,.08),transparent 50%),#0a0908}
+.app{width:100%;max-width:440px;min-height:100vh;position:relative;background:linear-gradient(180deg,#151311,#0f0e0d 60%,#120d0a);
+  box-shadow:0 0 0 1px rgba(255,255,255,.04),0 30px 80px rgba(0,0,0,.6);padding-bottom:92px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text)}
+.label{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;color:var(--tan);font-weight:600}
+h1,h2,h3{font-family:Cinzel,serif;letter-spacing:.04em}
+.gold{background:linear-gradient(180deg,#fff1b8 0%,#f5c542 35%,#d98a1c 70%,#a8560f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:rgba(15,14,13,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top img{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(190,220,255,.35))}
+.top .t{flex:1;line-height:1.05}
+.top .t h1{font-size:1.15rem;font-weight:900}
+.top .t .sub{font-family:'Barlow Condensed';font-size:.8rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.firebtn{font-family:'Barlow Condensed';font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.82rem;
+  padding:8px 11px;border-radius:10px;color:#fff;background:linear-gradient(180deg,#ff7a2a,#c4400c);box-shadow:0 0 18px rgba(255,106,26,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.firebtn:active{transform:scale(.97)}
+
+main{padding:16px 14px 10px}
+.card{position:relative;background:linear-gradient(180deg,var(--plate2),var(--plate));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.35)}
+.card.rivets::before,.card.rivets::after{content:"";position:absolute;top:9px;width:6px;height:6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#d9dade,#6b6d72 60%,#2a2b2e);box-shadow:0 1px 1px rgba(0,0,0,.6)}
+.card.rivets::before{left:9px}.card.rivets::after{right:9px}
+.card h2{font-size:1.15rem;margin:4px 0 8px}
+.card h3{font-size:1rem;margin-bottom:6px}
+.muted{color:var(--muted)} .small{font-size:.86rem} .tiny{font-size:.76rem}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.stack>*+*{margin-top:10px}
+.hr{height:1px;background:var(--line);margin:12px 0}
+
+/* buttons */
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:11px 16px;border-radius:11px;font-size:.95rem;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.primary{color:#1a0d02;background:linear-gradient(180deg,#ffc860,#ff8a2a 60%,#e05e12);box-shadow:0 0 18px rgba(255,138,42,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.ghost{border:1px solid rgba(201,168,120,.35);color:var(--text);background:rgba(255,255,255,.02)}
+.btn.block{width:100%}
+.btn.sm{padding:7px 10px;font-size:.8rem;border-radius:9px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+
+/* fire meter */
+.meter{height:12px;border-radius:8px;background:#0c0b0a;border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.meter>i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7a2a08,#ff6a1a 50%,#ffc04a);box-shadow:0 0 14px rgba(255,106,26,.6)}
+
+/* brothers */
+.bro{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.05)}
+.bro:first-of-type{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:Cinzel;font-weight:800;font-size:1.05rem;
+  background:radial-gradient(circle at 35% 30%,#4a4540,#1e1b18);border:2px solid #5d564e;color:var(--steel-lt)}
+.av.on{border-color:var(--flame);box-shadow:0 0 12px rgba(255,166,43,.35);color:#ffe2a6}
+.bro .info{flex:1;min-width:0}
+.bro .name{font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:4px;font-family:'Barlow Condensed';font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:.72rem;
+  padding:3px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.12);color:var(--muted)}
+.chip.ok{color:var(--ok);border-color:rgba(124,197,118,.35)}
+.chip.wait{color:var(--warn);border-color:rgba(255,181,71,.35)}
+.chip.hot{color:#ff8b5c;border-color:rgba(255,106,26,.45);background:rgba(255,106,26,.08)}
+.flames{display:inline-flex;gap:2px;vertical-align:middle}
+.flames b{width:5px;height:12px;border-radius:2px;background:#2c2723}
+.flames b.l{background:linear-gradient(180deg,#ffc04a,#ff6a1a)}
+
+/* alert banner */
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:13px;margin-bottom:14px;
+  background:linear-gradient(180deg,rgba(255,106,26,.16),rgba(255,106,26,.06));border:1px solid rgba(255,106,26,.4)}
+.alert .ic{font-size:1.3rem;line-height:1}
+
+/* question */
+.q{font-family:Cinzel;font-weight:800;font-size:1.3rem;line-height:1.3;margin:8px 0 12px}
+textarea,input[type=text],select{width:100%;background:#0e0d0c;border:1px solid rgba(201,168,120,.25);border-radius:11px;padding:11px 12px;outline:none;resize:vertical}
+textarea:focus,input[type=text]:focus,select:focus{border-color:var(--flame);box-shadow:0 0 0 3px rgba(255,166,43,.15)}
+.ans{padding:12px;border-radius:12px;background:#151311;border:1px solid rgba(255,255,255,.06);margin-top:10px}
+.ans .who{font-weight:600;font-size:.9rem;margin-bottom:4px}
+.ans.locked .txt{filter:blur(6px);user-select:none}
+.react{display:flex;gap:6px;margin-top:8px}
+.react button{font-size:.82rem;padding:4px 9px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02)}
+.react button.on{border-color:var(--flame);background:rgba(255,166,43,.12)}
+
+/* chips select */
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:9px 13px;border-radius:22px;border:1px solid rgba(201,168,120,.3);background:rgba(255,255,255,.02);font-size:.92rem}
+.opt.on{border-color:var(--flame);background:rgba(255,166,43,.14);color:#ffe2a6;box-shadow:0 0 10px rgba(255,166,43,.2)}
+.radio{display:block;padding:12px 14px;border-radius:12px;border:1px solid rgba(201,168,120,.25);margin-bottom:8px;text-align:left;width:100%}
+.radio.on{border-color:var(--flame);background:rgba(255,166,43,.1)}
+.radio b{display:block}
+.steps{display:flex;gap:4px;margin:4px 0 14px}
+.steps i{flex:1;height:4px;border-radius:3px;background:#2c2723}
+.steps i.on{background:linear-gradient(90deg,#ff6a1a,#ffc04a)}
+
+/* plan sections */
+.sec{border-left:3px solid var(--ember);padding:2px 0 2px 12px;margin:14px 0}
+.sec .h{display:flex;align-items:baseline;gap:8px}
+.sec .h h3{font-size:1.05rem;margin:0}
+.sec ul{list-style:none;margin-top:6px}
+.sec li{padding:5px 0 5px 20px;position:relative;font-size:.95rem}
+.sec li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,#ffc04a,#ff6a1a)}
+.verse{font-style:italic;color:#e9dcc6;border-left:2px solid var(--tan);padding:6px 10px;margin-top:8px;background:rgba(201,168,120,.06);border-radius:0 8px 8px 0;font-size:.93rem}
+.verse cite{display:block;font-style:normal;font-family:'Barlow Condensed';letter-spacing:.06em;color:var(--tan);margin-top:4px;font-size:.82rem}
+.editable{display:flex;gap:6px;align-items:center}
+.editable input{flex:1;padding:8px 10px}
+.x{color:var(--dim);font-size:1.1rem;padding:4px 6px}
+
+/* checkin */
+.ci{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(255,255,255,.05)}
+.ci:first-child{border-top:0}
+.ci .t{flex:1;font-size:.95rem}
+.seg{display:flex;border:1px solid rgba(201,168,120,.3);border-radius:10px;overflow:hidden;flex:none}
+.seg button{padding:7px 9px;font-family:'Barlow Condensed';font-weight:600;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.seg button+button{border-left:1px solid rgba(201,168,120,.2)}
+.seg button.on.d{background:rgba(124,197,118,.18);color:var(--ok)}
+.seg button.on.p{background:rgba(255,181,71,.16);color:var(--warn)}
+.seg button.on.m{background:rgba(255,90,74,.16);color:var(--bad)}
+input[type=range]{width:100%;accent-color:var(--ember)}
+.firelevel{font-family:Cinzel;font-weight:900;font-size:2rem;text-align:center}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.week div{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:.72rem;font-family:'Barlow Condensed';color:var(--dim);background:#181614;border:1px solid rgba(255,255,255,.05)}
+.week div.g{background:rgba(124,197,118,.18);color:var(--ok);border-color:rgba(124,197,118,.3)}
+.week div.y{background:rgba(255,181,71,.15);color:var(--warn);border-color:rgba(255,181,71,.3)}
+.week div.r{background:rgba(255,90,74,.15);color:var(--bad);border-color:rgba(255,90,74,.3)}
+.week div.today{outline:2px solid var(--flame);outline-offset:1px}
+
+/* nav */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(14,13,12,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--dim);font-family:'Barlow Condensed';font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.74rem}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--flame)}
+nav button.on svg{filter:drop-shadow(0 0 6px rgba(255,166,43,.6))}
+nav .dot{position:absolute;margin-left:18px;margin-top:-2px;width:8px;height:8px;border-radius:50%;background:var(--ember);box-shadow:0 0 6px var(--ember)}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.scrim.show{display:flex}
+.sheet{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#24201c,#151311);border-top:1px solid rgba(255,166,43,.4);
+  border-radius:20px 20px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.rung{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;background:rgba(255,255,255,.02)}
+.rung .n{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:Cinzel;font-weight:900;background:#2c2723;color:var(--flame)}
+.rung.crisis{border-color:rgba(255,90,74,.55);background:rgba(255,90,74,.08)}
+.rung.crisis .n{background:var(--bad);color:#fff}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:60;background:#2a2622;border:1px solid var(--flame);padding:10px 16px;border-radius:12px;
+  font-size:.92rem;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+.proto{text-align:center;color:var(--dim);font-size:.75rem;padding:4px 16px 16px}
+.proto button{text-decoration:underline;color:var(--muted);font-size:.75rem}
+.invite{font-family:'Barlow Condensed';font-weight:700;font-size:1.5rem;letter-spacing:.2em;color:#ffe2a6;text-align:center;padding:10px;border:1px dashed rgba(255,166,43,.5);border-radius:12px;margin:8px 0}
+.hidden{display:none!important}
+.iconbtn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);color:var(--muted)}
+.iconbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.firebtn{white-space:nowrap}
+
+/* lock + auth screens */
+.lock{position:fixed;inset:0;z-index:80;display:flex;justify-content:center;
+  background:radial-gradient(ellipse at 50% 110%,rgba(255,106,26,.25),transparent 55%),#0b0a09}
+.lock .in{width:100%;max-width:440px;padding:40px 22px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:auto}
+.lock img.sh{width:96px;height:96px;filter:drop-shadow(0 0 14px rgba(190,220,255,.4))}
+.dots{display:flex;gap:14px;margin:22px 0 8px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--tan)}
+.dots i.f{background:var(--flame);border-color:var(--flame);box-shadow:0 0 8px var(--flame)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;margin-top:18px}
+.pad button{width:72px;height:72px;border-radius:50%;font-family:Cinzel;font-weight:800;font-size:1.5rem;border:1px solid rgba(201,168,120,.3);background:rgba(255,255,255,.03)}
+.pad button:active{background:rgba(255,166,43,.18)}
+.pad .blank{visibility:hidden}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.form{width:100%;text-align:left}
+.form .label{display:block;margin:14px 0 6px}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side button{padding:16px 10px;border-radius:14px;border:1px solid rgba(201,168,120,.3);text-align:center}
+.side button b{display:block;font-family:Cinzel;font-size:1.05rem}
+.side button.on.b{border-color:#ffa62b;background:rgba(255,166,43,.12);box-shadow:0 0 14px rgba(255,166,43,.25)}
+.side button.on.s{border-color:#ff7ab3;background:rgba(255,122,179,.12);box-shadow:0 0 14px rgba(255,122,179,.25)}
+.member{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.05)}
+.member .av{width:34px;height:34px;font-size:.9rem}
+.member .h{flex:1}
+.covenant li{margin:8px 0 8px 18px}
+.check{display:flex;gap:10px;align-items:flex-start;text-align:left;margin-top:12px;font-size:.92rem}
+.check input{width:20px;height:20px;accent-color:var(--ember);flex:none;margin-top:2px}
+.from{font-family:'Barlow Condensed';letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--muted);margin-top:4px}
+.menuitem{display:flex;align-items:center;gap:10px;width:100%;padding:14px 6px;border-top:1px solid rgba(255,255,255,.06);text-align:left;font-size:1rem}
+
+/* ---------- Sisters: pink fire ---------- */
+body.sis{background:radial-gradient(ellipse at 50% 110%,rgba(255,61,142,.22),transparent 55%),radial-gradient(ellipse at 50% -20%,rgba(255,150,200,.08),transparent 50%),#0b090a}
+.sis .app{background:linear-gradient(180deg,#171214,#0f0d0e 60%,#150a10)}
+.sis{--line:rgba(217,163,185,.2)}
+.sis .gold{background:linear-gradient(180deg,#fff0f6 0%,#f7b6d2 35%,#e0609a 70%,#9c2a62 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sis .label{color:#d9a3b9}
+.sis .btn.primary{color:#2a0614;background:linear-gradient(180deg,#ffc2de,#ff5fa2 60%,#d12e78);box-shadow:0 0 18px rgba(255,95,162,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.sis .btn.ghost{border-color:rgba(217,163,185,.35)}
+.sis .firebtn{background:linear-gradient(180deg,#ff5fa2,#b81f66);box-shadow:0 0 18px rgba(255,95,162,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.sis .meter>i{background:linear-gradient(90deg,#6a0f3a,#ff3d8e 50%,#ffb3d4);box-shadow:0 0 14px rgba(255,61,142,.6)}
+.sis nav button.on{color:#ff7ab3}
+.sis nav button.on svg{filter:drop-shadow(0 0 6px rgba(255,122,179,.7))}
+.sis nav .dot{background:#ff3d8e;box-shadow:0 0 6px #ff3d8e}
+.sis .opt.on,.sis .radio.on{border-color:#ff7ab3;background:rgba(255,122,179,.14);color:#ffd6e8;box-shadow:0 0 10px rgba(255,122,179,.2)}
+.sis .opt,.sis .radio{border-color:rgba(217,163,185,.3)}
+.sis .alert{background:linear-gradient(180deg,rgba(255,61,142,.16),rgba(255,61,142,.06));border-color:rgba(255,61,142,.45)}
+.sis .sec{border-left-color:#ff3d8e}
+.sis .sec li::before{background:linear-gradient(135deg,#ffb3d4,#ff3d8e)}
+.sis .av.on{border-color:#ff7ab3;box-shadow:0 0 12px rgba(255,122,179,.35);color:#ffd6e8}
+.sis .flames b.l{background:linear-gradient(180deg,#ffb3d4,#ff3d8e)}
+.sis .steps i.on{background:linear-gradient(90deg,#ff3d8e,#ffb3d4)}
+.sis .chip.hot{color:#ff8fbf;border-color:rgba(255,61,142,.45);background:rgba(255,61,142,.08)}
+.sis .invite{color:#ffd6e8;border-color:rgba(255,122,179,.5)}
+.sis .verse{color:#f0dbe4;border-left-color:#d9a3b9;background:rgba(217,163,185,.06)}
+.sis .verse cite{color:#d9a3b9}
+.sis input[type=range],.sis .check input{accent-color:#ff3d8e}
+.sis textarea:focus,.sis input[type=text]:focus,.sis select:focus{border-color:#ff7ab3;box-shadow:0 0 0 3px rgba(255,122,179,.15)}
+.sis textarea,.sis input[type=text],.sis select{border-color:rgba(217,163,185,.25)}
+.sis .react button.on{border-color:#ff7ab3;background:rgba(255,122,179,.12)}
+.sis .week div.today{outline-color:#ff7ab3}
+.sis .rung .n{color:#ff7ab3}
+.sis .rung.crisis .n{color:#fff}
+.sis .toast{border-color:#ff7ab3}
+.sis .sheet{border-top-color:rgba(255,122,179,.45);background:linear-gradient(180deg,#241c20,#151113)}
+.sis .top img,.sis .lock img.sh,.sis img.two{filter:hue-rotate(-48deg) saturate(1.15) drop-shadow(0 0 10px rgba(255,170,215,.4))}
+.sis .lock{background:radial-gradient(ellipse at 50% 110%,rgba(255,61,142,.25),transparent 55%),#0b090a}
+.sis .dots i{border-color:#d9a3b9}
+.sis .dots i.f{background:#ff5fa2;border-color:#ff5fa2;box-shadow:0 0 8px #ff5fa2}
+.sis .pad button{border-color:rgba(217,163,185,.3)}
+.sis .pad button:active{background:rgba(255,122,179,.18)}
+.sis .card.rivets::before,.sis .card.rivets::after{background:radial-gradient(circle at 35% 35%,#f3d6e2,#8a6b77 60%,#2e2428)}
+.sis .q.gold,.sis h2.gold{}
+
+/* checklists */
+.pick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid rgba(201,168,120,.22);margin-bottom:8px;background:rgba(255,255,255,.02);font-size:.95rem}
+.pick .bx{width:22px;height:22px;border-radius:6px;border:2px solid var(--tan);flex:none;display:grid;place-items:center;font-size:.85rem;font-weight:700;color:#1a0d02}
+.pick.on{border-color:var(--flame);background:rgba(255,166,43,.1)}
+.pick.on .bx{background:linear-gradient(180deg,#ffc860,#ff8a2a);border-color:#ff8a2a}
+.sis .pick{border-color:rgba(217,163,185,.25)}
+.sis .pick.on{border-color:#ff7ab3;background:rgba(255,122,179,.1)}
+.sis .pick .bx{border-color:#d9a3b9}
+.sis .pick.on .bx{background:linear-gradient(180deg,#ffc2de,#ff5fa2);border-color:#ff5fa2;color:#2a0614}
+.addrow{display:flex;gap:8px;margin-top:4px}
+.addrow input{flex:1}
+.count{font-family:'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;color:var(--muted);margin:6px 0 10px}
+/* forge switcher */
+.switch{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px}
+.switch button{flex:none;padding:8px 13px;border-radius:20px;border:1px solid rgba(201,168,120,.3);font-family:'Barlow Condensed';font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:.85rem;color:var(--muted)}
+.switch button.on{border-color:var(--flame);color:#ffe2a6;background:rgba(255,166,43,.12)}
+.sis .switch button.on{border-color:#ff7ab3;color:#ffd6e8;background:rgba(255,122,179,.12)}
+.switch button.add{border-style:dashed}
+.care{padding:12px 14px;border-radius:12px;border:1px solid rgba(120,170,255,.35);background:rgba(120,170,255,.07);margin-top:12px;font-size:.9rem}
+.care b{color:#cfe0ff}
+.regen{display:inline-flex;align-items:center;gap:6px;font-family:'Barlow Condensed';font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.78rem;color:var(--tan);text-decoration:none;border:1px solid var(--line);padding:4px 9px;border-radius:20px}
+.shareRow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.shareRow b{flex:1;font-size:.92rem}
+.shareRow select{width:auto;flex:none;padding:7px 9px;font-size:.85rem}
+
+
+.fab{position:fixed;z-index:35;bottom:calc(84px + env(safe-area-inset-bottom));right:max(16px, calc(50vw - 220px + 16px));
+  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#1a0d02;
+  background:linear-gradient(180deg,#ffc860,#ff8a2a 60%,#e05e12);box-shadow:0 0 22px rgba(255,138,42,.45),0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.fab svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2}
+.fab:active{transform:scale(.95)}
+.fab.on{outline:3px solid rgba(255,255,255,.25);outline-offset:3px}
+.fab .badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#fff;color:#c4400c;font:700 .72rem Barlow,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sis .fab{color:#2a0614;background:linear-gradient(180deg,#ffc2de,#ff5fa2 60%,#d12e78);box-shadow:0 0 22px rgba(255,95,162,.45),0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.sis .fab .badge{color:#b81f66}
+.app{padding-bottom:160px}
+.threads{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
+.threads button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:20px;border:1px solid rgba(201,168,120,.3);font-size:.85rem;color:var(--muted)}
+.threads button .av{width:24px;height:24px;font-size:.7rem;border-width:1px}
+.threads button.on{border-color:var(--flame);color:#ffe2a6;background:rgba(255,166,43,.12)}
+.sis .threads button.on{border-color:#ff7ab3;color:#ffd6e8;background:rgba(255,122,179,.12)}
+.msgs{display:flex;flex-direction:column;gap:8px;padding:4px 2px 12px;min-height:46vh}
+.msg{max-width:80%;padding:9px 12px;border-radius:14px;font-size:.95rem;line-height:1.35;background:#1d1a17;border:1px solid rgba(255,255,255,.06)}
+.msg .who{font-size:.74rem;font-weight:600;color:var(--tan);margin-bottom:2px}
+.msg .tm{font-size:.66rem;color:var(--dim);margin-top:3px;text-align:right}
+.msg.me{align-self:flex-end;background:linear-gradient(180deg,rgba(255,166,43,.22),rgba(255,106,26,.14));border-color:rgba(255,166,43,.35)}
+.sis .msg.me{background:linear-gradient(180deg,rgba(255,122,179,.22),rgba(255,61,142,.14));border-color:rgba(255,122,179,.35)}
+.msg.sys{align-self:center;background:none;border:0;color:var(--dim);font-size:.78rem;text-align:center}
+.composer{position:sticky;bottom:150px;display:flex;gap:8px;padding:10px 0 4px;background:linear-gradient(180deg,transparent,#100f0e 30%)}
+.composer textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:10px 12px}
+.priv{font-size:.74rem;color:var(--dim);text-align:center;margin:2px 0 8px}
+
+.fbk{position:fixed;z-index:35;bottom:calc(84px + env(safe-area-inset-bottom));left:max(16px, calc(50vw - 220px + 16px));
+  height:40px;padding:0 14px;border-radius:20px;display:flex;align-items:center;gap:6px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:.82rem;
+  color:#dfe9ff;background:rgba(40,52,80,.92);border:1px solid rgba(150,180,255,.45);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.previewbar{position:sticky;top:62px;z-index:19;text-align:center;font-family:'Barlow Condensed';font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.74rem;
+  padding:6px 10px;color:#dfe9ff;background:rgba(40,52,80,.92);border-bottom:1px solid rgba(150,180,255,.35)}
+.lock .previewbar{position:static;margin:-40px -22px 24px;width:calc(100% + 44px)}
+.fbk{z-index:90!important}
+.scrim{z-index:95!important}
+.toast{z-index:99!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img src="shield.png?v=1" alt="">
+    <div class="t"><h1 class="gold">THE FORGE</h1><div class="sub" id="sub"></div></div>
+    <button class="firebtn" data-a="help">🔥 In the fire</button>
+    <button class="iconbtn" data-a="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  </header>
+  <div class="previewbar">Preview · sample data only · don't type anything real</div>
+  <main id="view"></main>
+  <div class="proto">Prototype — sample people, nothing leaves this page. <button data-a="reset">Reset demo</button><div style="margin-top:8px;font-size:.68rem">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</div></div>
+</div>
+
+<nav id="nav">
+  <button data-go="forge"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>Forge</button>
+  <button data-go="today"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Question</button>
+  <button data-go="plan"><svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>My Plan</button>
+  <button data-go="checkin"><svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/></svg>Check-in</button>
+</nav>
+
+<button class="fab hidden" id="fab" data-a="openchat" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+<button class="fbk" data-a="feedback">💡 Feedback</button>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+<div class="lock hidden" id="lock"><div class="in" id="lockin"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* =========================================================
+   THE FORGE — prototype (sample data only, stored in this browser)
+   ========================================================= */
+
+/* ---------- wording by side ---------- */
+const WORDS = {
+  b:{side:"Brotherhood",Sib:"Brother",sib:"brother",Sibs:"Brothers",sibs:"brothers",him:"him",he:"he",his:"his",
+     leader:"Pastor / mentor",leaderEx:"e.g. Pastor Tyler",spouse:"My wife"},
+  s:{side:"Sisterhood",Sib:"Sister",sib:"sister",Sibs:"Sisters",sibs:"sisters",him:"her",he:"she",his:"her",
+     leader:"Women's leader / mentor",leaderEx:"e.g. Ms. Karen, women's ministry",spouse:"My husband"}
+};
+const W = () => WORDS[(S.user&&S.user.side)||"b"];
+const REGEN = "https://www.regenerationrecovery.org/struggle-finder";
+
+/* ---------- content ---------- */
+const QUESTIONS = {
+  b:["Where were you tempted yesterday, and what did you do?","What's one thing you're hiding right now?","How hot is the fire today, 1 to 10 — and why?",
+     "Where did you see God show up this week?","What lie are you believing today?","How are you loving your wife and kids well this week?",
+     "Who do you need to forgive, or ask forgiveness from?","What's one win from yesterday, no matter how small?","What's your commitment for this coming week?"],
+  s:["Where were you tempted yesterday, and what did you do?","What's one thing you're hiding right now?","How hot is the fire today, 1 to 10 — and why?",
+     "Where did you see God show up this week?","What lie are you believing about yourself today?","How are you loving your family and friends well this week?",
+     "Who do you need to forgive, or ask forgiveness from?","What's one win from yesterday, no matter how small?","What's your commitment for this coming week?"]
+};
+
+/* Struggle areas follow the ones Re:generation names publicly.
+   Lies, commitments, boundaries and questions are PLACEHOLDERS to be replaced with Re:gen's own language (with Watermark's OK). */
+const STRUGGLES = {
+  porn:{label:"Pornography",
+    verse:{ref:"Job 31:1 (ESV)",text:"I have made a covenant with my eyes; how then could I gaze at a virgin?"},
+    lies:["Nobody gets hurt","I deserve this after the day I had","It's just looking","I'll stop Monday","If they knew, they'd leave"],
+    commit:["No phone in the bedroom","Scripture before social media","Text my Forge when the urge hits"],
+    bounds:["Phone charges outside the bedroom overnight","No screens alone after 10pm","Monitoring app with a Forge member as ally","Content filter on every device"],
+    qs:["Where did your eyes go this week?","Were you alone with your phone late at night?","Is there anything you deleted or hid?"]},
+  masturbation:{label:"Masturbation",
+    verse:{ref:"1 Corinthians 10:13 (ESV)",text:"No temptation has overtaken you that is not common to man. God is faithful, and he will not let you be tempted beyond your ability, but with the temptation he will also provide the way of escape, that you may be able to endure it."},
+    lies:["It's not a big deal","It's just how I relieve stress","I'm the only one who struggles with this"],
+    commit:["Get out of bed when I wake up — no lingering","Text my Forge when the urge hits","Pray the moment it starts"],
+    bounds:["No phone in the bedroom","Shower quickly, door open to the day"],
+    qs:["Where did you find your way of escape this week?","What was going on right before you were tempted?"]},
+  substance:{label:"Substance abuse",
+    verse:{ref:"Ephesians 5:18 (ESV)",text:"And do not get drunk with wine, for that is debauchery, but be filled with the Spirit."},
+    lies:["I've earned it","I can handle it","Just one","It's the only thing that takes the edge off"],
+    commit:["Nothing in the house","Call my Forge at my trigger hour","Get to my group or meeting this week"],
+    bounds:["Different route home — skip the store","Tell the host up front I'm not drinking","No cash on me on payday"],
+    qs:["Did you use or drink this week?","Where were you when the craving hit?"]},
+  anger:{label:"Anger",
+    verse:{ref:"James 1:19\u201320 (ESV)",text:"Know this, my beloved brothers: let every person be quick to hear, slow to speak, slow to anger; for the anger of man does not produce the righteousness of God."},
+    lies:["They had it coming","That's just how I am","If I don't push, nobody respects me"],
+    commit:["Pause 10 seconds before I answer","Pray for the person I'm angry with","Ask forgiveness the same day I blow it"],
+    bounds:["Walk away 20 minutes, then come back","No hard conversations after 9pm"],
+    qs:["Who felt the heat of your anger this week?","Did you ask forgiveness when you blew it?"]},
+  pride:{label:"Pride",
+    verse:{ref:"James 4:6 (ESV)",text:"But he gives more grace. Therefore it says, \"God opposes the proud but gives grace to the humble.\""},
+    lies:["I don't need anybody","If I admit it, I lose respect","I've got this handled"],
+    commit:["Ask for help with one thing","Serve someone without telling anyone","Confess one weakness to my Forge"],
+    bounds:["Let someone else have the last word","Ask my spouse or a friend where I've been prideful"],
+    qs:["Where did you need to be right this week?","Who did you serve quietly?"]},
+  control:{label:"Control",
+    verse:{ref:"Proverbs 3:5 (ESV)",text:"Trust in the LORD with all your heart, and do not lean on your own understanding."},
+    lies:["If I don't control it, it falls apart","Nobody does it right but me","Letting go means I don't care"],
+    commit:["Hand one thing over to God each day","Let someone else lead one decision","Pray before I plan"],
+    bounds:["Don't redo other people's work","Ask before I step in"],
+    qs:["What did you try to control this week?","What did you hand over?"]},
+  fear:{label:"Fear / anxiety",
+    verse:{ref:"Philippians 4:6 (ESV)",text:"Do not be anxious about anything, but in everything by prayer and supplication with thanksgiving let your requests be made known to God."},
+    lies:["Worrying keeps me ready","God won't come through this time","If I relax, something bad will happen"],
+    commit:["Pray it out before I plan it out","Write down three things I'm thankful for","Tell my Forge when it's bad"],
+    bounds:["No news or doom-scrolling after 8pm","Get outside every day"],
+    qs:["What were you afraid of this week?","Where did you see God carry you?"]},
+  depression:{label:"Depression", care:true,
+    verse:{ref:"Psalm 42:11 (ESV)",text:"Why are you cast down, O my soul, and why are you in turmoil within me? Hope in God; for I shall again praise him, my salvation and my God."},
+    lies:["Nothing will ever change","I'm a burden to everyone","Nobody would notice if I disappeared"],
+    commit:["Get out of bed and get dressed","Reach out to one person every day","Keep my counselor or doctor appointments"],
+    bounds:["Don't isolate on weekends — make one plan","Tell my Forge the truth about bad days"],
+    qs:["How are you really doing — not the short answer?","Who did you talk to this week?"]},
+  codep:{label:"Codependency",
+    verse:{ref:"Galatians 1:10 (ESV)",text:"For am I now seeking the approval of man, or of God? Or am I trying to please man? If I were still trying to please man, I would not be a servant of Christ."},
+    lies:["If I say no, they'll leave","My worth is how much I do for people","I'm responsible for their choices"],
+    commit:["Say one honest no this week","Pray before I commit to anything","Tell my Forge what I really think"],
+    bounds:["Wait a day before saying yes to new requests","Don't rescue — let others own their choices"],
+    qs:["Where did you say yes when you meant no?","Whose approval did you chase this week?"]},
+  shame:{label:"Guilt / shame",
+    verse:{ref:"Romans 8:1 (ESV)",text:"There is therefore now no condemnation for those who are in Christ Jesus."},
+    lies:["I'm too far gone","God is done with me","If people really knew me, they'd leave"],
+    commit:["Read one truth about who God says I am","Bring one hidden thing into the light","Accept forgiveness out loud in prayer"],
+    bounds:["Stop the replay — speak truth when it starts"],
+    qs:["What lie about yourself did you believe this week?","What did God say about you instead?"]},
+  relational:{label:"Relational struggles",
+    verse:{ref:"Romans 12:18 (ESV)",text:"If possible, so far as it depends on you, live peaceably with all."},
+    lies:["It's all their fault","Nothing I do will fix it","I'm better off alone"],
+    commit:["Own my part first","Pray for the person by name","Take one step toward peace"],
+    bounds:["No hard conversations by text","Talk to my mentor before confronting"],
+    qs:["Who are you at odds with right now?","What's your part in it?"]},
+  obsessive:{label:"Obsessive thoughts",
+    verse:{ref:"2 Corinthians 10:5 (ESV)",text:"We destroy arguments and every lofty opinion raised against the knowledge of God, and take every thought captive to obey Christ."},
+    lies:["If I think about it enough, I'll fix it","These thoughts mean something is wrong with me"],
+    commit:["Name the thought and hand it to God","Text my Forge when it loops","Keep my counselor appointments"],
+    bounds:["Set a time limit on replaying it"],
+    qs:["What thought kept looping this week?","What truth did you answer it with?"]},
+  body:{label:"Body image / eating", care:true,
+    verse:{ref:"Psalm 139:14 (ESV)",text:"I praise you, for I am fearfully and wonderfully made. Wonderful are your works; my soul knows it very well."},
+    lies:["I'll be worth something when I look different","I have to earn my meals","No one can know about this"],
+    commit:["Tell my Forge the truth about hard days","Follow the plan from my counselor or doctor","Speak one truth about my worth each day"],
+    bounds:["Unfollow accounts that feed comparison","No weighing or checking without my care team's OK"],
+    qs:["Were there hard days with food or your body this week?","Did you tell anyone?"]},
+  ssa:{label:"Same-sex attraction",
+    verse:{ref:"1 Corinthians 10:13 (ESV)",text:"No temptation has overtaken you that is not common to man. God is faithful, and he will not let you be tempted beyond your ability, but with the temptation he will also provide the way of escape, that you may be able to endure it."},
+    lies:["I have to carry this alone","God can't love me","No one can know"],
+    commit:["Bring it into the light with my Forge","Pray when temptation hits","Meet with my mentor"],
+    bounds:["Avoid situations I know are tempting","No secret apps or accounts"],
+    qs:["Where were you tempted this week?","Did you hide anything?"]},
+  abuse:{label:"Past abuse", care:true,
+    verse:{ref:"Psalm 34:18 (ESV)",text:"The LORD is near to the brokenhearted and saves the crushed in spirit."},
+    lies:["It was my fault","I'm damaged goods","I have to carry this alone"],
+    commit:["Tell one safe person the truth","Keep my counselor appointments","Pray Psalm 34:18 when it comes back"],
+    bounds:["Step away from triggers and text my Forge"],
+    qs:["How is your heart this week?","What do you need from us?"]},
+  selfinjury:{label:"Self-injury", care:true, crisis:true,
+    verse:{ref:"Isaiah 41:10 (ESV)",text:"Fear not, for I am with you; be not dismayed, for I am your God; I will strengthen you, I will help you, I will uphold you with my righteous right hand."},
+    lies:["No one would understand","I deserve the pain","It's the only way to feel better"],
+    commit:["Text my Forge when the urge comes","Call or text 988 when the urge is strong","Keep my counselor appointments"],
+    bounds:["Tell my counselor and one Forge member my warning signs"],
+    qs:["Were there hard moments this week?","Who did you reach out to?"]},
+  other:{label:"Something else",
+    verse:{ref:"Proverbs 28:13 (ESV)",text:"Whoever conceals his transgressions will not prosper, but he who confesses and forsakes them will obtain mercy."},
+    lies:["I can fix this on my own","It's not that bad"],
+    commit:["Name it to my Forge this week","Pray about it every morning"],
+    bounds:["Tell one Forge member everything"],
+    qs:["Where did it show up this week?","What did you do about it?"]}
+};
+const BASE_COMMIT = ["Read Scripture","Pray — even 5 minutes","Do my Re:gen lesson"];
+const BASE_QS = ["Is there anything you're hiding from us?","How is your time with God?"];
+const DURATION = ["Less than a year","1–5 years","5–10 years","10+ years","As long as I can remember"];
+const WHEN = ["Late at night","Alone","Stressed","Tired","After a fight","Traveling","Bored","Weekends","Payday","On social media"];
+const HURT = () => [W().spouse,"My kids","My work","My friends","My walk with God","Me"];
+const SHARES = {all:"Everything",commit:"Commitments + check-ins",checkins:"Check-ins only"};
+const SHARE = () => [
+  {k:"all",t:"Everything",d:`My ${W().sibs} see my whole plan, including the Heat section.`},
+  {k:"commit",t:"Commitments + check-ins",d:`My ${W().sibs} see what I'm doing and how I'm doing, not the details of the struggle.`},
+  {k:"checkins",t:"Check-ins only",d:"They see if I checked in and how hot the fire is. I'll share more in person."}
+];
+const MONITORS = ["None for now","Covenant Eyes","Ever Accountable","Accountable2You","Other"];
+const CRISIS_WORDS = /\b(kill myself|end it|end my life|suicid|don'?t want to (live|be here)|better off without me|hurt myself|no reason to live)\b/i;
+
+
+/* Verse links: YouVersion (bible.com, ESV = version 59; opens the Bible App if installed) and ESV.org */
+const USFM={"Job 31:1":"JOB.31.1","1 Corinthians 10:13":"1CO.10.13","Ephesians 5:18":"EPH.5.18","James 1:19–20":"JAS.1.19-20","James 4:6":"JAS.4.6",
+  "Proverbs 3:5":"PRO.3.5","Philippians 4:6":"PHP.4.6","Psalm 42:11":"PSA.42.11","Galatians 1:10":"GAL.1.10","Romans 8:1":"ROM.8.1","Romans 12:18":"ROM.12.18",
+  "2 Corinthians 10:5":"2CO.10.5","Psalm 139:14":"PSA.139.14","Psalm 34:18":"PSA.34.18","Isaiah 41:10":"ISA.41.10","Proverbs 28:13":"PRO.28.13","Proverbs 27:17":"PRO.27.17"};
+function verseLinks(ref){
+  const r=String(ref).replace(/\s*\(ESV\)\s*$/,""), u=USFM[r]; if(!u) return "";
+  const esv="https://www.esv.org/"+r.replace("–","-").replace(/ /g,"+")+"/";
+  return `<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
+    <a class="regen" href="https://www.bible.com/bible/59/${u}.ESV" target="_blank" rel="noopener">Open in YouVersion ↗</a>
+    <a class="regen" href="${esv}" target="_blank" rel="noopener">Read on ESV.org ↗</a></div>`;
+}
+/* Sample accounts that already exist. Each side can only see its own. */
+const P = (id,name,handle,fire,streak,hotDays,ans,reacts) => ({id,name,handle,fire,streak,hotDays,ans,reacts:reacts||{f:0,p:0,c:0},checked:fire!==null});
+const DIRECTORY = {
+  b:[P("mike","Mike R.","mike.r",3,12,0,"Got hit hard Tuesday night after the fight with Jen. Texted Dave instead of picking up the phone. That's a first.",{f:1,p:2,c:0}),
+     P("dave","Dave L.","davel",2,31,0,"Honestly a quiet day. Read Psalm 51 on my lunch break. Praying for Sam.",{f:0,p:1,c:0}),
+     P("sam","Sam K.","samk",8,2,3,"Not great. Work is crushing me and I'm drinking more than I'm telling you guys. Need a call.",{f:2,p:3,c:1}),
+     P("chris","Chris P.","chrisp",null,0,0,null),
+     P("jake","Jake M.","jake.m",4,5,0,"Won the morning. Lost the afternoon. Back at it."),
+     P("ben","Ben T.","bent",3,40,0,"Step 4 is kicking my tail. Inventory is ugly, but it's honest."),
+     P("luke","Luke A.","lukea",5,8,0,"Anger showed up at my kid today. Asked his forgiveness before bed."),
+     P("nate","Nate W.","natew",null,0,0,null)],
+  s:[P("anna","Anna W.","annaw",3,9,0,"Compared myself to every mom at pickup again. Caught it and prayed instead of scrolling.",{f:1,p:2,c:0}),
+     P("beth","Beth H.","beth.h",2,24,0,"Good day. Read Psalm 139 and actually believed it for once.",{f:0,p:1,c:0}),
+     P("kara","Kara J.","karaj",8,1,3,"Not good. Anxiety has been through the roof and I haven't told anyone how bad. Need someone to call me.",{f:2,p:3,c:1}),
+     P("liz","Liz D.","lizd",null,0,0,null),
+     P("maria","Maria G.","mariag",4,6,0,"Said no to something I didn't have room for. Felt guilty, but it was right."),
+     P("jo","Jo S.","jo.s",3,19,0,"Step 4 is hard. Inventory is ugly, but it's honest."),
+     P("rachel","Rachel B.","rachelb",5,3,0,"Control showed up at home today. Let my husband make the call and it was fine."),
+     P("hope","Hope C.","hopec",null,0,0,null)]
+};
+/* Sample chat history for demo Forges */
+const SEED_CHAT = {
+  "b:Iron Brothers":[["mike","Anybody up for coffee Saturday?"],["dave","I'm in. 7am at the usual spot?"],["sam","I'll try. Rough week."],["dave","Brother, we're coming to get you if you don't show. Praying for you."]],
+  "b:Re:gen Step Group":[["ben","Step 4 inventory is due Tuesday. Who needs help getting started?"],["jake","Me. I keep putting it off."],["luke","Same. Can we do a call Sunday night?"]],
+  "s:Refined":[["anna","Who's in for the walk Thursday?"],["beth","Me!"],["kara","I'll try to make it. Rough week."],["beth","We'll pick you up. Love you, sister."]],
+  "s:Re:gen Step Group":[["jo","Step 4 inventory is due Tuesday. Anyone want to work on it together?"],["maria","Yes please."],["rachel","Sunday night call?"]]
+};
+const REPLIES = {b:["Praying for you, brother.","Proud of you for saying it.","I'm calling you tonight.","Thanks for being honest, man.","Same here. We'll get through it together."],
+                 s:["Praying for you, sister.","Proud of you for saying it.","I'll call you tonight.","Thank you for being honest.","Same here. We'll get through it together."]};
+/* Forges you can "join with a code" in the demo */
+const JOINABLE = {
+  b:[{name:"Iron Brothers",ids:["mike","dave","sam","chris"]},{name:"Re:gen Step Group",ids:["jake","ben","luke","nate"]}],
+  s:[{name:"Refined",ids:["anna","beth","kara","liz"]},{name:"Re:gen Step Group",ids:["maria","jo","rachel","hope"]}]
+};
+
+/* ---------- state ---------- */
+const todayKey = d => { const x=d||new Date(); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); };
+const dayIndex = Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+const blank = () => ({user:null,session:false,forges:[],cur:0,pastor:{name:"",accepted:false},plan:null,wiz:null,
+  checkins:{},monitor:"None for now",autolock:"now",v:3});
+let S;
+try{ S = JSON.parse(localStorage.getItem("forgeProto4")) || blank(); }catch(e){ S = blank(); }
+function save(){ try{ localStorage.setItem("forgeProto4", JSON.stringify(S)); }catch(e){} }
+let VIEW="forge", LOCKED=!!(S.user&&S.session), AUTH="welcome", PIN="", PIN1="", SIGNUP={}, lastActive=Date.now();
+const F = () => S.forges[S.cur];
+const MEM = () => F()?F().members:[];
+
+function seedHistory(){
+  const marks=["d","d","p","d","m","d"];
+  for(let i=6;i>=1;i--){const d=new Date();d.setDate(d.getDate()-i);S.checkins[todayKey(d)]={score:marks[6-i],fire:[3,4,6,5,8,4][6-i]};}
+}
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+const flames = n => `<span class="flames">${[2,4,6,8,10].map(v=>`<b class="${n>=v-1?'l':''}"></b>`).join("")}</span>`;
+const first = n => String(n).split(" ")[0];
+const active = () => MEM().filter(m=>!m.pending);
+const myChecked = () => !!(S.checkins[todayKey()] && S.checkins[todayKey()].done);
+const uniq = a => [...new Set(a)];
+function forgeHeat(){
+  const M=active(), total=M.length+1;
+  const on=M.filter(b=>b.checked).length+(myChecked()?1:0), ans=M.filter(b=>b.ans).length+(F().myAns?1:0);
+  return Math.round(((on/total)*0.6+(ans/total)*0.4)*100);
+}
+const question = () => QUESTIONS[S.user.side][(dayIndex+S.cur*3) % QUESTIONS[S.user.side].length];
+const shield = `<img class="sh" src="shield.png?v=1" alt="">`;
+const careCard = keys => {
+  const k=keys.filter(x=>STRUGGLES[x]&&STRUGGLES[x].care); if(!k.length) return "";
+  const crisis=keys.some(x=>STRUGGLES[x]&&STRUGGLES[x].crisis);
+  return `<div class="care"><b>Get more help, too.</b> Your Forge and Re:gen are real support, and ${k.map(x=>STRUGGLES[x].label.toLowerCase()).join(" and ")} also ${k.length>1?"deserve":"deserves"} a trained Christian counselor or doctor in your corner.
+    ${crisis?`<div style="margin-top:8px">If you're ever in danger of hurting yourself, call or text <b>988</b> right away.</div>
+    <div class="row" style="margin-top:8px"><a class="btn sm primary" href="tel:988">Call 988</a><a class="btn sm ghost" href="sms:988">Text 988</a></div>`:''}</div>`;
+};
+
+/* =========================================================
+   AUTH + LOCK SCREENS
+   ========================================================= */
+function pad(action){
+  return `<div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${PIN.length>i?'f':''}"></i>`).join("")}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="pin" data-v="${n}" data-next="${action}">${n}</button>`).join("")}
+    <button class="blank"></button><button data-a="pin" data-v="0" data-next="${action}">0</button>
+    <button data-a="pindel" style="font-size:1rem;font-family:Barlow">⌫</button></div>`;
+}
+function renderLock(){
+  const L=$("#lock"), I=$("#lockin");
+  if(S.user && S.session && !LOCKED){ L.classList.add("hidden"); return; }
+  L.classList.remove("hidden");
+  document.body.classList.toggle("sis", (S.user&&S.session&&S.user.side==="s") || ((AUTH==="signup"||AUTH==="signup2")&&SIGNUP.side==="s"));
+  const PB=`<div class="previewbar">Preview · sample data only · don\'t type anything real</div>`;
+  if(S.user && S.session && LOCKED){
+    I.innerHTML = PB+`${shield}<h1 class="gold" style="margin-top:10px">THE FORGE</h1>
+      <div class="small muted" style="margin-top:6px">Welcome back, ${esc(first(S.user.name))}. Enter your PIN.</div>
+      ${pad("unlock")}
+      <button class="btn ghost" style="margin-top:22px" data-a="faceid">Use Face ID</button>
+      <button class="tiny muted" style="margin-top:14px;text-decoration:underline" data-a="signout">Not you? Sign out</button>
+      <button class="tiny muted" style="margin-top:10px;text-decoration:underline" data-a="reset">Demo: forgot PIN — start over</button>`;
+    return;
+  }
+  if(AUTH==="welcome") I.innerHTML = PB+`${shield}<h1 class="gold" style="margin-top:10px;font-size:2rem">THE FORGE</h1>
+    <div class="from">from Forge2Forge</div>
+    <p class="muted" style="margin:18px 0 26px">A private place for small groups to build a plan, check in every day and keep each other honest — before, during and after Re:generation.<br><br><i>"Iron sharpens iron, and one man sharpens another."</i> — Proverbs 27:17 (ESV)</p>${verseLinks("Proverbs 27:17")}<div style="height:14px"></div>
+    <button class="btn primary block" data-a="auth" data-v="signup">Create my account</button>
+    ${S.user?`<button class="btn ghost block" style="margin-top:10px" data-a="auth" data-v="signin">Sign in</button>`:''}
+    <a class="tiny muted" style="margin-top:18px;display:inline-block" href="../">← Back to the Forge2Forge site</a>`;
+  if(AUTH==="signup") I.innerHTML = `${shield}<h2 class="gold" style="margin-top:8px">Create your account</h2>
+    <div class="form">
+      <span class="label">Your name</span><input type="text" id="su_name" placeholder="First name and last initial" value="${esc(SIGNUP.name||"")}">
+      <span class="label">Username</span><input type="text" id="su_handle" placeholder="How others find you to invite you" value="${esc(SIGNUP.handle||"")}" autocapitalize="off">
+      <span class="label">Which side?</span>
+      <div class="side">
+        <button class="b ${SIGNUP.side==='b'?'on':''}" data-a="suside" data-v="b"><b style="background:linear-gradient(180deg,#fff1b8,#f5c542 35%,#d98a1c 70%,#a8560f);-webkit-background-clip:text;background-clip:text;color:transparent">Brotherhood</b><span class="tiny muted">for men</span></button>
+        <button class="s ${SIGNUP.side==='s'?'on':''}" data-a="suside" data-v="s"><b style="background:linear-gradient(180deg,#fff0f6,#f7b6d2 35%,#e0609a 70%,#9c2a62);-webkit-background-clip:text;background-clip:text;color:transparent">Sisterhood</b><span class="tiny muted">for women</span></button>
+      </div>
+      <div class="tiny muted" style="margin-top:8px">Brothers only see and invite brothers. Sisters only see and invite sisters. This can't be changed later.</div>
+      <button class="btn primary block" style="margin-top:20px" data-a="sunext">Next: set your PIN</button>
+      <button class="btn ghost block" style="margin-top:8px" data-a="auth" data-v="welcome">Back</button>
+    </div>`;
+  if(AUTH==="signup2") I.innerHTML = `${shield}<h2 class="gold" style="margin-top:8px">${PIN1?'Enter it again':'Set your PIN'}</h2>
+    <div class="small muted" style="margin-top:6px">${PIN1?'Just to be sure.':'You\'ll enter this (or use Face ID) every time the Forge opens, so nobody who picks up your phone can read it.'}</div>
+    ${pad("setpin")}
+    <button class="btn ghost" style="margin-top:20px" data-a="auth" data-v="signup">Back</button>`;
+  if(AUTH==="signin") I.innerHTML = `${shield}<h2 class="gold" style="margin-top:8px">Sign in</h2>
+    <div class="form"><span class="label">Username</span><input type="text" id="si_handle" placeholder="Your username" autocapitalize="off"></div>
+    <div class="small muted" style="margin-top:12px">Then enter your PIN</div>
+    ${pad("signin")}
+    <button class="btn ghost block" style="margin-top:12px" data-a="passkey">Sign in with Face ID (passkey)</button>
+    <button class="btn ghost" style="margin-top:8px" data-a="auth" data-v="welcome">Back</button>
+    <div class="tiny muted" style="margin-top:10px">Demo: your username is <b>${esc(S.user&&S.user.handle)}</b></div>`;
+}
+function pinDone(next){
+  if(next==="unlock"){
+    if(PIN===S.user.pin){LOCKED=false;PIN="";lastActive=Date.now();renderAll();} else {PIN="";shake();}
+  }
+  if(next==="setpin"){
+    if(!PIN1){PIN1=PIN;PIN="";renderLock();return;}
+    if(PIN!==PIN1){PIN="";PIN1="";toast("PINs didn't match. Try again.");shake();return;}
+    S=blank(); S.user={name:SIGNUP.name,handle:SIGNUP.handle.replace(/^@/,""),side:SIGNUP.side,pin:PIN};
+    S.session=true; seedHistory(); save(); PIN="";PIN1="";LOCKED=false;VIEW="forge";
+    toast(`Welcome to the ${W().side}, ${first(S.user.name)}.`); renderAll();
+  }
+  if(next==="signin"){
+    const h=($("#si_handle").value||"").trim().replace(/^@/,"").toLowerCase();
+    if(h===S.user.handle.toLowerCase() && PIN===S.user.pin){S.session=true;save();PIN="";LOCKED=false;renderAll();}
+    else {PIN="";toast("Username or PIN doesn't match");shake();}
+  }
+}
+function shake(){renderLock();const d=$("#dots");if(d)d.classList.add("shake");}
+
+/* auto-lock */
+function lockNow(){ if(S.user&&S.session){LOCKED=true;PIN="";closeSheet();renderLock();} }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){lastActive=Date.now(); if(S.autolock==="now") lockNow();} else checkIdle(); });
+function checkIdle(){ const m=+S.autolock; if(m>0 && Date.now()-lastActive>m*60000) lockNow(); }
+["click","keydown","touchstart","input"].forEach(ev=>document.addEventListener(ev,()=>{checkIdle();lastActive=Date.now();},true));
+setInterval(checkIdle,15000);
+
+/* =========================================================
+   APP VIEWS
+   ========================================================= */
+function switcher(){
+  if(!S.forges.length) return "";
+  return `<div class="switch">${S.forges.map((f,i)=>`<button class="${i===S.cur?'on':''}" data-a="switch" data-i="${i}">${esc(f.name)}</button>`).join("")}
+    <button class="add" data-a="newforge">+ Start or join</button></div>`;
+}
+function vForge(){
+  const w=W();
+  if(!F()) return `
+    <div class="card rivets" style="text-align:center">
+      <div class="label">Welcome, ${esc(first(S.user.name))}</div>
+      <h2 class="gold" style="font-size:1.4rem">You're not in a Forge yet</h2>
+      <p class="small muted" style="margin:6px 0 14px">A ${w.side} Forge is 4–6 ${w.sibs} who build their plans, check in every day and keep each other honest. You can be in more than one — say, a Re:gen step group and a few close friends.</p>
+      <button class="btn primary block" data-a="create">Start a ${w.side} Forge</button>
+      <button class="btn ghost block" style="margin-top:8px" data-a="join">Join with a code</button>
+    </div>
+    <div class="card"><div class="label">While you wait</div>
+      <p class="small" style="margin-top:6px">You can build your plan now. It'll be ready to share when your Forge comes together.</p>
+      <button class="btn ghost block" style="margin-top:10px" data-go="plan">Build my plan</button></div>`;
+  const f=F(), heat=forgeHeat(), M=active(), pend=MEM().filter(m=>m.pending), hot=M.filter(b=>b.hotDays>=3);
+  return `${switcher()}
+  ${pend.length?`<div class="alert"><div class="ic">⏳</div><div><b>Waiting on ${pend.length} ${pend.length>1?w.sibs:w.sib} to accept.</b>
+    <div class="small muted" style="margin:2px 0 8px">${pend.map(m=>esc(first(m.name))).join(", ")} ${pend.length>1?'have':'has'} an invite and must agree to the covenant to join.</div>
+    <button class="btn sm ghost" data-a="acceptall">Demo: they accept</button></div></div>`:''}
+  ${hot.map(b=>`<div class="alert"><div class="ic">🔥</div><div><b>${esc(first(b.name))}'s fire has run hot ${b.hotDays} days in a row.</b>
+    <div class="small muted" style="margin:2px 0 8px">Don't wait for ${w.him} to ask. Reach out today.</div>
+    <div class="row"><button class="btn sm primary" data-a="call" data-id="${b.id}">📞 Call ${esc(first(b.name))}</button><button class="btn sm ghost" data-a="dm" data-id="${b.id}">💬 Message</button></div></div></div>`).join("")}
+
+  <div class="card rivets">
+    <div class="label" style="text-align:center">${w.side} Forge</div>
+    <h2 class="gold" style="text-align:center;font-size:1.5rem">${esc(f.name)}</h2>
+    <div class="row between small"><span class="muted">Forge temperature</span><b class="gold">${heat}°</b></div>
+    <div class="meter" style="margin:6px 0 4px"><i style="width:${heat}%"></i></div>
+    <div class="tiny muted">Rises when ${w.sibs} check in and answer the daily question. The whole Forge heats up together.</div>
+  </div>
+
+  ${M.length?`<div class="card">
+    <div class="row between"><div class="label">Today's question</div>${f.myAns?'<span class="chip ok">✓ Answered</span>':'<span class="chip wait">Your turn</span>'}</div>
+    <div class="q" style="font-size:1.08rem">${esc(question())}</div>
+    <button class="btn ${f.myAns?'ghost':'primary'} block" data-go="today">${f.myAns?`See your ${w.sibs}' answers`:`Answer to see your ${w.sibs}'`}</button>
+  </div>`:''}
+
+  <div class="card">
+    <div class="row between"><div class="label">${w.Sibs}</div><span class="tiny muted">${MEM().length+1} in this Forge</span></div>
+    <div class="bro"><div class="av ${myChecked()?'on':''}">${esc(S.user.name[0])}</div><div class="info"><div class="name">You <span class="tiny muted">@${esc(S.user.handle)}</span></div>
+      <div class="tiny muted">${S.plan?`They see: ${SHARES[f.share]}`:'No plan yet'}</div></div>
+      ${myChecked()?'<span class="chip ok">✓ In</span>':`<button class="btn sm primary" data-go="${S.plan?'checkin':'plan'}">${S.plan?'Check in':'Build plan'}</button>`}</div>
+    ${MEM().map(b=>`
+    <div class="bro"><div class="av ${!b.pending&&b.checked?'on':''}">${esc(b.name[0])}</div>
+      <div class="info"><div class="name">${esc(b.name)} <span class="tiny muted">@${esc(b.handle)}</span></div>
+        <div class="tiny muted">${b.pending?'Invite sent':b.checked?`${flames(b.fire)} &nbsp;fire ${b.fire}/10 · ${b.streak}-day streak`:'Hasn\'t checked in today'}</div></div>
+      ${b.pending?'<span class="chip">Pending</span>':b.checked?(b.fire>=7?'<span class="chip hot">Hot</span>':'<span class="chip ok">✓ In</span>')
+                  :`<button class="btn sm ghost" data-a="nudge" data-id="${b.id}">Nudge</button>`}
+      ${!b.pending?`<button class="iconbtn" style="width:32px;height:32px;margin-left:6px" data-a="dm" data-id="${b.id}" aria-label="Message"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>`:''}
+    </div>`).join("")}
+    ${MEM().length<5?`<button class="btn sm ghost" style="margin-top:10px" data-a="addmore">+ Invite a ${w.sib}</button>`:''}
+  </div>
+
+  ${M.length?`<div class="card"><div class="label">This week</div><div class="small" style="margin-top:6px">${weekSummary()}</div></div>`:''}
+
+  <div class="card">
+    <div class="label">Forge code</div>
+    <div class="invite">${esc(f.code)}</div>
+    <div class="row"><button class="btn sm ghost" style="flex:1" data-a="covenantview">Our covenant</button><button class="btn sm ghost" style="flex:1" data-a="pastor">${S.pastor.name?esc(S.pastor.name):'Add '+(S.user.side==='s'?'a leader':'a pastor')}</button></div>
+    <div class="tiny muted" style="margin-top:8px">Only ${w.sibs} with a Forge account can join a ${w.side} Forge.</div>
+    <button class="tiny muted" style="margin-top:10px;text-decoration:underline" data-a="leave">Leave this Forge</button>
+  </div>`;
+}
+function weekSummary(){
+  const w=W(), M=active();
+  const on=M.filter(b=>b.checked).length+(myChecked()?1:0), hot=M.filter(b=>b.fire>=7).map(b=>first(b.name));
+  const best=[...M].sort((a,b)=>b.streak-a.streak)[0];
+  return `<ul style="list-style:none" class="stack">
+    <li>✓ <b>${on} of ${M.length+1}</b> ${w.sibs} checked in today.</li>
+    <li>🔥 ${hot.length?`<b>${hot.join(", ")}</b> ran hot this week — follow up.`:'No one ran hot this week.'}</li>
+    ${best?`<li>⚒ Longest streak: <b>${esc(first(best.name))}, ${best.streak} days</b>.</li>`:''}
+    <li>🎙 This week's questions tie to the newest Forge2Forge episode.</li></ul>`;
+}
+
+/* ----- create / join a Forge ----- */
+let PICK=[], SEARCH="";
+function openStartOrJoin(){
+  const w=W();
+  $("#sheet").innerHTML = `<div class="row between"><h2 class="gold" style="font-size:1.3rem">Another Forge</h2><button class="x" data-a="close">✕</button></div>
+    <p class="small muted" style="margin:4px 0 14px">You can be in more than one Forge — like your Re:gen step group and a few close ${w.sibs}. Your plan and daily check-in go to every Forge you're in; you choose how much each one sees.</p>
+    <button class="btn primary block" data-a="create">Start a ${w.side} Forge</button>
+    <button class="btn ghost block" style="margin-top:8px" data-a="join">Join with a code</button>`;
+  $("#scrim").classList.add("show");
+}
+function openCreate(addOnly){
+  const w=W(), inForge=MEM();
+  const pool=DIRECTORY[S.user.side].filter(p=>!(addOnly&&inForge.find(m=>m.id===p.id)));
+  const q=SEARCH.trim().toLowerCase().replace(/^@/,"");
+  const results=q?pool.filter(p=>p.handle.includes(q)||p.name.toLowerCase().includes(q)):pool;
+  $("#sheet").innerHTML = `
+    <div class="row between"><h2 class="gold" style="font-size:1.3rem">${addOnly?`Invite a ${w.sib}`:`Start a ${w.side} Forge`}</h2><button class="x" data-a="close">✕</button></div>
+    ${addOnly?'':`<div class="label" style="margin-top:10px">Name your Forge</div><input type="text" id="fname" placeholder="e.g. ${S.user.side==='s'?'Refined':'Iron Brothers'}" value="${esc(PICK.fname||"")}">`}
+    <div class="label" style="margin-top:14px">Add ${w.sibs} by username</div>
+    <input type="text" id="fsearch" placeholder="Search usernames…" value="${esc(SEARCH)}" autocapitalize="off">
+    <div class="tiny muted" style="margin-top:6px">Only ${w.sibs} who already have a Forge account show up. ${S.user.side==='s'?'Brothers':'Sisters'} never appear here.</div>
+    <div id="results">${results.map(p=>`<div class="member"><div class="av">${esc(p.name[0])}</div><div class="h"><b>${esc(p.name)}</b> <span class="tiny muted">@${esc(p.handle)}</span></div>
+       ${PICK.includes(p.id)?`<button class="btn sm primary" data-a="unpick" data-id="${p.id}">✓ Added</button>`:`<button class="btn sm ghost" data-a="pick" data-id="${p.id}">Add</button>`}</div>`).join("")||'<div class="small muted" style="padding:10px 0">No one by that username.</div>'}</div>
+    <div class="small" style="margin-top:12px"><b>${PICK.length}</b> selected · a Forge is 4–6 people including you</div>
+    <button class="btn primary block" style="margin-top:12px" data-a="${addOnly?'sendinvites':'tocovenant'}" ${PICK.length?'':'disabled'}>${addOnly?'Send invites':'Next: the covenant'}</button>`;
+  $("#scrim").classList.add("show");
+  const s=$("#fsearch"); s.oninput=()=>{SEARCH=s.value;const pos=s.selectionStart;openCreate(addOnly);const n=$("#fsearch");n.focus();n.setSelectionRange(pos,pos);};
+  const f=$("#fname"); if(f) f.oninput=()=>{PICK.fname=f.value;};
+}
+function covenantList(){const w=W();return `<ol class="covenant small">
+  <li>What's said in the Forge stays in the Forge.</li>
+  <li>I'll tell the truth, even when it's ugly.</li>
+  <li>I'll show up: check in and answer the daily question.</li>
+  <li>I won't screenshot, forward or repeat what my ${w.sibs} share.</li>
+  <li>When a ${w.sib} runs hot, I'll reach out.</li>
+  <li>I'll point my ${w.sibs} to God, not just to me.</li></ol>`;}
+function openCovenant(mode){
+  $("#sheet").innerHTML = `<div class="row between"><h2 class="gold" style="font-size:1.3rem">The Forge covenant</h2><button class="x" data-a="close">✕</button></div>
+    <p class="small muted" style="margin:4px 0 8px">Everyone in the Forge agrees to this before they can see anything.</p>
+    ${covenantList()}
+    ${mode==="view"?'':`<label class="check"><input type="checkbox" id="cov"> <span>I agree, and I'll keep it.</span></label>
+    <button class="btn primary block" style="margin-top:14px" data-a="${mode}">${mode==="docreate"?'Create Forge & send invites':'Join the Forge'}</button>`}`;
+  $("#scrim").classList.add("show");
+}
+function openJoin(){
+  $("#sheet").innerHTML = `<div class="row between"><h2 class="gold" style="font-size:1.3rem">Join a Forge</h2><button class="x" data-a="close">✕</button></div>
+    <p class="small muted" style="margin:4px 0 10px">Enter the code from the person who started it. You can only join a ${W().side} Forge.</p>
+    <input type="text" id="jcode" placeholder="F2F-XXXX" autocapitalize="characters">
+    <div class="tiny muted" style="margin-top:6px"><i>Demo: any code works.</i></div>
+    <button class="btn primary block" style="margin-top:12px" data-a="joinnext">Next: the covenant</button>`;
+  $("#scrim").classList.add("show");
+}
+const mkMember = (id,pending) => Object.assign(JSON.parse(JSON.stringify(DIRECTORY[S.user.side].find(p=>p.id===id))),{pending});
+const newForge = (name,members) => {
+  const seed=(SEED_CHAT[S.user.side+":"+name]||[]).map(([from,text],i)=>({from,text,t:Date.now()-(5-i)*3600e3}));
+  return {name,code:"F2F-"+Math.random().toString(36).slice(2,6).toUpperCase(),members,myAns:null,myReacts:{},share:S.plan?S.plan.share:"commit",
+    threads:{all:[{from:"sys",text:"Forge created. Everything here stays in the Forge.",t:Date.now()-6*3600e3},...seed]}};
+};
+
+/* ----- today's question ----- */
+function vToday(){
+  const w=W(), M=active();
+  if(!F()||!M.length) return `${switcher()}<div class="card rivets" style="text-align:center"><h2 class="gold">No one here yet</h2>
+    <p class="small muted" style="margin:6px 0 12px">The daily question is answered together. Start or join a Forge first.</p><button class="btn primary block" data-go="forge">Go to my Forge</button></div>`;
+  const f=F(), locked=!f.myAns;
+  return `${switcher()}
+  <div class="card rivets">
+    <div class="label" style="text-align:center">${esc(f.name)} · today's question</div>
+    <div class="q gold" style="text-align:center">${esc(question())}</div>
+    ${f.myAns?`<div class="ans"><div class="who">You</div><div class="txt">${esc(f.myAns)}</div></div>
+      <button class="btn sm ghost" style="margin-top:8px" data-a="editans">Edit my answer</button>`
+    :`<textarea id="ans" rows="4" placeholder="Be honest. Nobody sees anyone's answer until they post their own."></textarea>
+      <button class="btn primary block" style="margin-top:10px" data-a="postans">Post my answer</button>`}
+  </div>
+  <div class="label" style="margin:4px 4px 0">${locked?`🔒 Answer to unlock your ${w.sibs}' answers`:`Your ${w.sibs}`}</div>
+  ${M.map(b=>b.ans?`
+    <div class="ans ${locked?'locked':''}"><div class="who">${esc(b.name)} ${b.fire>=7?'<span class="chip hot" style="margin-left:6px">Hot</span>':''}</div>
+      <div class="txt">${esc(b.ans)}</div>
+      ${locked?'':`<div class="react">${["f","p","c"].map(k=>{const on=f.myReacts[b.id+k];const lab={f:"🔥 With you",p:"🙏 Praying",c:"📞 Calling you"}[k];
+        return `<button class="${on?'on':''}" data-a="react" data-id="${b.id}" data-k="${k}">${lab} ${b.reacts[k]+(on?1:0)||''}</button>`}).join("")}</div>`}</div>`
+   :`<div class="ans"><div class="who">${esc(b.name)}</div><div class="tiny muted">Hasn't answered yet.</div>
+      <button class="btn sm ghost" style="margin-top:6px" data-a="nudge" data-id="${b.id}">Nudge ${esc(first(b.name))}</button></div>`).join("")}
+  <div class="tiny muted" style="margin:12px 4px">If someone hasn't answered by evening, the rest of the Forge gets a nudge.</div>`;
+}
+
+/* ----- chat ----- */
+let THREAD="all";
+function vChat(){
+  const w=W();
+  if(!F()) return `<div class="card rivets" style="text-align:center"><h2 class="gold">No Forge yet</h2>
+    <p class="small muted" style="margin:6px 0 12px">Chat happens inside a Forge. Start or join one first.</p><button class="btn primary block" data-go="forge">Go to my Forge</button></div>`;
+  const f=F(); f.threads=f.threads||{all:[]};
+  const M=active(); if(THREAD!=="all"&&!M.find(m=>m.id===THREAD)) THREAD="all";
+  const msgs=f.threads[THREAD]||[];
+  const name=id=>id==="me"?"You":(MEM().find(m=>m.id===id)||{name:"?"}).name;
+  const tm=t=>new Date(t).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+  return `${switcher()}
+  <div class="threads">
+    <button class="${THREAD==='all'?'on':''}" data-a="thread" data-id="all"><span class="av">⚒</span>Whole Forge</button>
+    ${M.map(m=>`<button class="${THREAD===m.id?'on':''}" data-a="thread" data-id="${m.id}"><span class="av">${esc(m.name[0])}</span>${esc(first(m.name))}</button>`).join("")}
+  </div>
+  <div class="priv">${THREAD==='all'?`🔒 Only the ${M.length+1} people in ${esc(f.name)} can see this.`:`🔒 Private between you and ${esc(first(name(THREAD)))}.`}</div>
+  <div class="msgs" id="msgs">
+    ${msgs.length?msgs.map(m=>m.from==="sys"?`<div class="msg sys">${esc(m.text)}</div>`
+      :`<div class="msg ${m.from==='me'?'me':''}">${m.from!=='me'&&THREAD==='all'?`<div class="who">${esc(first(name(m.from)))}</div>`:''}${esc(m.text)}<div class="tm">${tm(m.t)}</div></div>`).join("")
+      :`<div class="msg sys">No messages yet. Say something, ${w.sib}.</div>`}
+  </div>
+  <div class="composer"><textarea id="chatin" rows="1" placeholder="Message ${THREAD==='all'?esc(f.name):esc(first(name(THREAD)))}…"></textarea>
+    <button class="btn primary" data-a="send">Send</button></div>`;
+}
+function sendChat(){
+  const box=$("#chatin"), v=(box.value||"").trim(); if(!v) return;
+  const f=F(), th=THREAD, w=W(); f.threads[th]=f.threads[th]||[];
+  f.threads[th].push({from:"me",text:v,t:Date.now()}); save(); renderAll(); scrollChat();
+  if(CRISIS_WORDS.test(v)){ openHelp(true); return; }
+  const pool=th==="all"?active().filter(m=>m.checked):active().filter(m=>m.id===th);
+  if(pool.length) setTimeout(()=>{ const who=pool[Math.floor(Math.random()*pool.length)], R=REPLIES[S.user.side];
+    f.threads[th].push({from:who.id,text:R[Math.floor(Math.random()*R.length)],t:Date.now()}); save();
+    if(VIEW==="chat"&&THREAD===th){ renderAll(); scrollChat(); } else renderAll(); }, 1600);
+}
+function unread(){ let n=0; S.forges.forEach(f=>{ const seen=f.seen||0; Object.values(f.threads||{}).forEach(th=>th.forEach(m=>{ if(m.from!=="me"&&m.from!=="sys"&&m.t>seen) n++; })); }); return n; }
+function scrollChat(){ const m=$("#msgs"); if(m) window.scrollTo(0,document.body.scrollHeight); }
+
+/* ----- plan ----- */
+function vPlan(){
+  if(S.plan&&!S.wiz) return vPlanView();
+  if(!S.wiz) return `
+    <div class="card rivets" style="text-align:center">
+      <img class="two" src="two.png?v=1" alt="" style="height:70px;margin:6px auto 4px;display:block">
+      <h2 class="gold" style="font-size:1.4rem">Forge your plan</h2>
+      <p class="small muted" style="margin:6px 0 14px">Iron doesn't get shaped in one shot. Start by naming what's in the fire, then build the plan your ${W().sibs} will help you keep.</p>
+      <button class="btn primary block" data-a="wizstart" data-p="build">Help me build my plan</button>
+      <button class="btn ghost block" style="margin-top:8px" data-a="wizstart" data-p="own">I already have a plan</button>
+      <div class="tiny muted" style="margin-top:10px">Use it before, during or after Re:generation — or bring in the plan from your step group.</div>
+    </div>`;
+  return vWizard();
+}
+const WSTEPS=["fire","long","when","lies","hurt","commit","bounds","qs","free","share"];
+const STEP_SEC={fire:"Heat",long:"Heat",when:"Quench",lies:"Heat",hurt:"Heat",commit:"Hammer",bounds:"Hammer",qs:"Sharpen",free:"Temper",share:"Sharpen"};
+function wizKeys(w){return w.fire.length?w.fire:["other"];}
+function suggest(w,field){
+  const T=wizKeys(w).map(k=>STRUGGLES[k]);
+  if(field==="commit") return uniq([...BASE_COMMIT,...T.flatMap(t=>t.commit),...w.custom.commit]);
+  if(field==="bounds") return uniq([...T.flatMap(t=>t.bounds),...w.custom.bounds]);
+  if(field==="qs") return uniq([...T.flatMap(t=>t.qs),...BASE_QS,...w.custom.qs]);
+  if(field==="lies") return uniq([...T.flatMap(t=>t.lies),...w.custom.lies]);
+}
+function checklist(w,field,addPh){
+  return `${suggest(w,field).map(o=>`<button class="pick ${w[field].includes(o)?'on':''}" data-a="tog" data-f="${field}" data-v="${esc(o)}"><span class="bx">${w[field].includes(o)?'✓':''}</span><span>${esc(o)}</span></button>`).join("")}
+    <div class="addrow"><input type="text" id="w_add" placeholder="${addPh}"><button class="btn sm ghost" data-a="wizadd" data-f="${field}">Add</button></div>`;
+}
+function vWizard(){
+  const w=S.wiz, st=WSTEPS[w.step], keys=wizKeys(w);
+  const bar=`<div class="steps">${WSTEPS.map((_,i)=>`<i class="${i<=w.step?'on':''}"></i>`).join("")}</div>`;
+  const chips=(arr,field)=>`<div class="opts">${arr.map(o=>`<button class="opt ${w[field].includes(o)?'on':''}" data-a="tog" data-f="${field}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  const head=(t,sub)=>`<div class="label">Step ${w.step+1} of ${WSTEPS.length} · ${STEP_SEC[st]}</div><h2>${t}</h2>${sub?`<p class="small muted">${sub}</p>`:''}`;
+  let body="";
+  if(st==="fire") body=`${head("What's the fire?","Pick every area that has a grip on you.")}
+    <div class="opts">${Object.entries(STRUGGLES).map(([k,s])=>`<button class="opt ${w.fire.includes(k)?'on':''}" data-a="tog" data-f="fire" data-v="${k}">${s.label}</button>`).join("")}</div>
+    ${w.fire.includes("other")?`<input type="text" id="w_other" style="margin-top:10px" placeholder="Name it in your own words" value="${esc(w.other)}">`:''}
+    <div style="margin-top:12px"><a class="regen" href="${REGEN}" target="_blank" rel="noopener">Not sure? Take the Re:gen StruggleFinder ↗</a></div>
+    <div class="tiny muted" style="margin-top:8px">Struggle areas follow the ones Re:generation names.</div>
+    ${careCard(w.fire)}`;
+  if(st==="long") body=`${head("How long has it had a grip on you?")}
+    <div class="opts">${DURATION.map(o=>`<button class="opt ${w.long===o?'on':''}" data-a="one" data-f="long" data-v="${esc(o)}">${o}</button>`).join("")}</div>`;
+  if(st==="when") body=`${head("When does it hit hardest?","Pick all that fit. These become your pressure points — where you'll have a plan ready.")}${chips(WHEN,"when")}`;
+  if(st==="lies") body=`${head("What lies do you believe about it?","Pick all that fit, and add your own.")}
+    ${checklist(w,"lies","Another lie I tell myself…")}
+    <div class="tiny muted" style="margin-top:8px"><i>Sample lies — placeholders until we use Re:generation's own lies-and-truths language.</i></div>`;
+  if(st==="hurt") body=`${head("Who has it hurt?","Pick all that fit.")}${chips(HURT(),"hurt")}`;
+  if(st==="commit") body=`${head("Pick your daily commitments","Tap every one you'll do each day. 3–5 is the sweet spot — these become your daily check-in.")}
+    <div class="count">${w.commit.length} picked ${w.commit.length>5?'· that\'s a lot — consider trimming to 5':''}</div>
+    ${checklist(w,"commit","Add my own commitment…")}`;
+  if(st==="bounds") body=`${head("Pick your boundaries","Fences that keep you out of the fire. Tap as many as you'll keep.")}
+    <div class="count">${w.bounds.length} picked</div>${checklist(w,"bounds","Add my own boundary…")}`;
+  if(st==="qs") body=`${head(`What should your ${W().sibs} ask you every week?`,"Pick the hard questions you want them to ask. 2–4 works well.")}
+    <div class="count">${w.qs.length} picked</div>${checklist(w,"qs","Add my own question…")}`;
+  if(st==="free") body=`${head("What does freedom look like a year from now?")}
+    <textarea id="w_free" rows="4" placeholder="Paint the picture. Who are you? What's different?">${esc(w.free)}</textarea>`;
+  if(st==="share") body=`${head(`How much should your ${W().sibs} see?`,"This is the starting point. You can set it differently for each Forge you're in.")}
+    ${SHARE().map(s=>`<button class="radio ${w.share===s.k?'on':''}" data-a="one" data-f="share" data-v="${s.k}"><b>${s.t}</b><span class="small muted">${s.d}</span></button>`).join("")}`;
+  const canNext = st==="fire"?w.fire.length : st==="long"?w.long : st==="commit"?w.commit.length : true;
+  return `<div class="card rivets">${bar}${body}
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-a="wizback">${w.step?'Back':'Cancel'}</button>
+      <button class="btn primary" style="flex:1" data-a="wiznext" ${canNext?'':'disabled'}>${w.step===WSTEPS.length-1?'Forge my plan':'Next'}</button></div></div>`;
+}
+function newWiz(path){
+  return {step:0,path,fire:[],other:"",long:"",when:[],lies:[],hurt:[],commit:[],bounds:[],qs:[],free:"",share:"commit",
+    custom:{lies:[],commit:[],bounds:[],qs:[]}};
+}
+function buildPlan(w){
+  const keys=wizKeys(w);
+  return {keys, fire:keys.map(k=>k==="other"&&w.other?w.other:STRUGGLES[k].label), long:w.long, hurt:w.hurt.slice(), lies:w.lies.slice(),
+    verse:STRUGGLES[keys[0]].verse, commit:w.commit.slice(), bounds:w.bounds.slice(), when:w.when.slice(),
+    escape:"Get up, get out of the room, and text my Forge before I do anything else.",
+    free:w.free, qs:w.qs.slice(), share:w.share, created:todayKey()};
+}
+function list(field,items,ph){
+  return `<ul>${items.map((x,i)=>`<li><div class="editable"><input type="text" value="${esc(x)}" data-a="edit" data-f="${field}" data-i="${i}"><button class="x" data-a="del" data-f="${field}" data-i="${i}">✕</button></div></li>`).join("")}</ul>
+    <button class="btn sm ghost" style="margin-top:6px" data-a="add" data-f="${field}">+ ${ph}</button>`;
+}
+function vPlanView(){
+  const p=S.plan, w=W();
+  return `<div class="card rivets">
+    <div class="label" style="text-align:center">My plan</div>
+    <h2 class="gold" style="text-align:center;font-size:1.35rem">${esc(p.fire.join(" · "))}</h2>
+    <div class="tiny muted" style="text-align:center">Forged ${esc(p.created)} · ${esc(p.long||'')}</div>
+    ${careCard(p.keys||[])}
+    <div class="sec"><div class="h"><h3 class="gold">Heat</h3><span class="tiny muted">What's in the fire</span></div>
+      ${p.lies.length?`<div class="small" style="margin-top:6px"><b>Lies I believe:</b> ${p.lies.map(esc).join(" · ")}</div>`:''}
+      ${p.hurt.length?`<div class="small" style="margin-top:4px"><b>Who it's hurt:</b> ${p.hurt.map(esc).join(", ")}</div>`:''}
+      <div class="verse">${esc(p.verse.text)}<cite>${esc(p.verse.ref)}</cite></div>${verseLinks(p.verse.ref)}</div>
+    <div class="sec"><div class="h"><h3 class="gold">Hammer</h3><span class="tiny muted">Daily commitments</span></div>
+      ${list("commit",p.commit,"Add commitment")}
+      <div class="small" style="margin-top:12px"><b>Boundaries</b></div>${list("bounds",p.bounds,"Add boundary")}
+      <div class="small" style="margin-top:12px"><b>Monitoring app (optional)</b></div>
+      <select data-a="monitor" style="margin-top:6px">${MONITORS.map(m=>`<option ${S.monitor===m?'selected':''}>${m}</option>`).join("")}</select>
+      ${S.monitor!=="None for now"?`<div class="tiny muted" style="margin-top:6px">Name a ${w.sib} as your ally in ${esc(S.monitor)}. Check-ins will ask: "Clean report?"</div>`:''}</div>
+    <div class="sec"><div class="h"><h3 class="gold">Quench</h3><span class="tiny muted">Pressure points</span></div>
+      <div class="small" style="margin-top:6px"><b>When it hits:</b> ${p.when.length?p.when.map(esc).join(" · "):'<span class="muted">Not set</span>'}</div>
+      <div class="small" style="margin-top:8px"><b>When I'm in it, I will:</b></div>
+      <textarea rows="2" data-a="editesc" style="margin-top:6px" placeholder="My escape plan…">${esc(p.escape)}</textarea></div>
+    <div class="sec"><div class="h"><h3 class="gold">Temper</h3><span class="tiny muted">Staying the course</span></div>
+      <div class="small" style="margin-top:6px"><b>Freedom a year from now:</b></div>
+      <textarea rows="3" data-a="editfree" style="margin-top:6px">${esc(p.free)}</textarea>
+      <div class="tiny muted" style="margin-top:6px">Once a month you'll be asked to re-forge this plan as you grow.</div></div>
+    <div class="sec"><div class="h"><h3 class="gold">Sharpen</h3><span class="tiny muted">What my ${w.sibs} ask me every week</span></div>
+      ${list("qs",p.qs,"Add a question")}
+      <div class="small" style="margin-top:12px"><b>What each Forge sees</b></div>
+      ${S.forges.length?S.forges.map((f,i)=>`<div class="shareRow"><b>${esc(f.name)}</b><select data-a="fshare" data-i="${i}">${Object.entries(SHARES).map(([k,t])=>`<option value="${k}" ${f.share===k?'selected':''}>${t}</option>`).join("")}</select></div>`).join("")
+        :`<div class="tiny muted">You're not in a Forge yet. New Forges start at: ${SHARES[p.share]}.</div>`}
+      <div class="small" style="margin-top:12px"><b>${w.leader}:</b> ${S.pastor.name?esc(S.pastor.name)+(S.pastor.accepted?' <span class="chip ok">Accepted</span>':' <span class="chip wait">Invite sent</span>'):'<button class="btn sm ghost" data-a="pastor">Add one</button>'}</div></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" style="flex:1" data-a="reforge">Re-forge</button>
+      <button class="btn primary" style="flex:1" data-go="checkin">Today's check-in</button></div></div>`;
+}
+
+/* ----- check-in ----- */
+function vCheckin(){
+  if(!S.plan) return `<div class="card rivets" style="text-align:center"><h2 class="gold">Forge your plan first</h2>
+    <p class="small muted" style="margin:6px 0 12px">Your daily check-in is built from the commitments you pick in your plan.</p>
+    <button class="btn primary block" data-go="plan">Build my plan</button></div>`;
+  const k=todayKey(); const c=S.checkins[k]||(S.checkins[k]={items:{},fire:5,note:""}); c.items=c.items||{};
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d;}), cls={d:"g",p:"y",m:"r"};
+  const n=S.forges.length;
+  return `<div class="card rivets">
+    <div class="label" style="text-align:center">Daily check-in · ${new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</div>
+    <h2 class="gold" style="text-align:center">How'd you do?</h2>
+    <div class="row" style="justify-content:flex-end"><button class="btn sm ghost" data-a="alldone">Mark all done</button></div>
+    <div>${S.plan.commit.map((t,i)=>{const v=c.items[i];return `<div class="ci"><div class="t">${esc(t)}</div><div class="seg">
+      <button class="d ${v==='d'?'on':''}" data-a="mark" data-i="${i}" data-v="d">Done</button>
+      <button class="p ${v==='p'?'on':''}" data-a="mark" data-i="${i}" data-v="p">Partly</button>
+      <button class="m ${v==='m'?'on':''}" data-a="mark" data-i="${i}" data-v="m">Missed</button></div></div>`}).join("")}</div>
+    ${S.monitor!=="None for now"?`<div class="ci"><div class="t">Clean ${esc(S.monitor)} report?</div><div class="seg">
+      <button class="d ${c.clean==='y'?'on':''}" data-a="clean" data-v="y">Yes</button><button class="m ${c.clean==='n'?'on':''}" data-a="clean" data-v="n">No</button></div></div>`:''}
+    <div class="hr"></div>
+    <div class="label">How hot is the fire today?</div>
+    <div class="firelevel gold" id="fl">${c.fire}</div>
+    <input type="range" min="1" max="10" value="${c.fire}" data-a="fire">
+    <div class="row between tiny muted"><span>Calm</span><span>Raging</span></div>
+    <div class="label" style="margin-top:14px">Anything your ${W().sibs} need to know?</div>
+    <textarea id="note" rows="2" style="margin-top:6px" placeholder="Optional">${esc(c.note)}</textarea>
+    <button class="btn primary block" style="margin-top:12px" data-a="submitci">${c.done?'Update check-in':(n>1?`Send to my ${n} Forges`:'Send to my Forge')}</button>
+    ${c.done?`<div class="tiny muted" style="text-align:center;margin-top:8px">✓ Checked in. ${n>1?'All your Forges':'Your Forge'} can see it.</div>`:''}
+  </div>
+  <div class="card"><div class="row between"><div class="label">Last 7 days</div><span class="tiny muted">${streak()}-day streak</span></div>
+    <div class="week">${days.map(d=>{const x=S.checkins[todayKey(d)];const sc=x&&(x.done?x.score:(!x.items&&x.score)?x.score:null);
+      return `<div class="${sc?cls[sc]:''} ${todayKey(d)===k?'today':''}">${d.toLocaleDateString(undefined,{weekday:'narrow'})}</div>`}).join("")}</div>
+    <div class="tiny muted" style="margin-top:8px">Green = all done · Yellow = partly · Red = missed. Over time this shows your patterns.</div></div>`;
+}
+function streak(){let n=0;for(let i=0;i<60;i++){const d=new Date();d.setDate(d.getDate()-i);const x=S.checkins[todayKey(d)];
+  if(x&&(x.done||(!x.items&&x.score)))n++;else if(i===0)continue;else break;}return n;}
+
+/* ----- sheets: help, pastor, menu ----- */
+function openHelp(crisis){
+  const p=S.pastor, w=W(), fs=S.forges.filter(f=>f.members.some(m=>!m.pending));
+  $("#sheet").innerHTML = `
+    <div class="row between"><h2 class="gold" style="font-size:1.3rem">${crisis?'You don\'t have to carry this alone':'I\'m in the fire'}</h2><button class="x" data-a="close">✕</button></div>
+    <p class="small muted" style="margin:4px 0 14px">${crisis?'What you wrote sounds serious. Please reach out right now.':'Pick who you need. You can tap more than one.'}</p>
+    ${crisis?crisisRung():''}
+    <div class="rung"><div class="n">1</div><div style="flex:1"><b>My ${w.sibs}</b>
+      ${fs.length?`<div class="small muted">Sends "I'm in the fire — call me." Pick which Forge${fs.length>1?'s':''}:</div>
+        ${fs.map(f=>`<label class="check" style="margin-top:6px"><input type="checkbox" class="hf" checked> <span>${esc(f.name)}</span></label>`).join("")}
+        <button class="btn sm primary" style="margin-top:8px" data-a="alertforge">Alert ${fs.length>1?'them':'my Forge'}</button>`
+      :'<div class="small muted">You\'re not in a Forge yet.</div>'}</div></div>
+    <div class="rung"><div class="n">2</div><div style="flex:1"><b>My ${w.leader.toLowerCase()}</b>
+      ${p.name?(p.accepted?`<div class="small muted">Alerts ${esc(p.name)} and asks for a call.</div><button class="btn sm primary" style="margin-top:8px" data-a="alertpastor">Alert ${esc(p.name)}</button>`
+        :`<div class="small muted">${esc(p.name)} hasn't accepted yet, so can't be alerted.</div>`)
+       :`<div class="small muted">No one set up yet.</div><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="pastor">Add one</button><button class="btn sm ghost" data-a="findchurch">Help me find a church</button></div>`}</div></div>
+    ${crisis?'':crisisRung()}
+    <div class="tiny muted" style="margin-top:6px">The Forge isn't watched 24/7. People may be asleep or away. In an emergency, call 911.</div>`;
+  $("#toast").classList.remove("show"); $("#scrim").classList.add("show");
+}
+function crisisRung(){return `<div class="rung crisis"><div class="n">3</div><div style="flex:1"><b>Crisis help — right now</b>
+  <div class="small muted">988 Suicide &amp; Crisis Lifeline · free, 24/7. Or 911 for an emergency.</div>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap"><a class="btn sm primary" href="tel:988">Call 988</a><a class="btn sm ghost" href="sms:988">Text 988</a><a class="btn sm ghost" href="tel:911">Call 911</a></div></div></div>`;}
+function openPastor(){
+  const w=W();
+  $("#sheet").innerHTML = `<div class="row between"><h2 class="gold" style="font-size:1.3rem">${w.leader}</h2><button class="x" data-a="close">✕</button></div>
+    <p class="small muted" style="margin:4px 0 12px">They get an invite and must accept before they can receive alerts. You choose when they're alerted. This could be your Re:gen mentor.</p>
+    <input type="text" id="pname" placeholder="Name (${w.leaderEx})" value="${esc(S.pastor.name)}">
+    <input type="text" style="margin-top:8px" placeholder="Phone or email">
+    <div class="small" style="margin:12px 0 6px"><b>Alert them when:</b></div>
+    <div class="opts"><button class="opt on">I tap "Alert"</button><button class="opt on" data-a="togopt">My Forge raises it</button><button class="opt" data-a="togopt">I'm hot 7+ days</button></div>
+    <button class="btn primary block" style="margin-top:14px" data-a="savepastor">Send invite</button>
+    <button class="btn ghost block" style="margin-top:8px" data-a="acceptdemo">Demo: mark as accepted</button>`;
+  $("#scrim").classList.add("show");
+}
+function openMenu(){
+  const w=W(), opt=(v,t)=>`<button class="radio ${S.autolock===v?'on':''}" data-a="autolock" data-v="${v}" style="padding:10px 12px"><b style="font-weight:500">${t}</b></button>`;
+  $("#sheet").innerHTML = `<div class="row between"><h2 class="gold" style="font-size:1.3rem">Privacy &amp; account</h2><button class="x" data-a="close">✕</button></div>
+    <div class="small" style="margin:8px 0 12px"><b>${esc(S.user.name)}</b> · @${esc(S.user.handle)} · ${w.side} · ${S.forges.length} Forge${S.forges.length===1?'':'s'}</div>
+    <button class="btn primary block" data-a="locknow">🔒 Lock now</button>
+    <div class="label" style="margin:16px 0 8px">Auto-lock</div>
+    ${opt("now","As soon as I leave the app")}${opt("1","After 1 minute")}${opt("5","After 5 minutes")}
+    <div class="label" style="margin:16px 0 4px">Notifications</div>
+    <div class="small muted">Lock-screen alerts never show what anyone wrote, only "Your Forge has a new check-in."</div>
+    <div style="margin-top:12px">
+      <button class="menuitem" data-a="covenantview">📜 The Forge covenant</button>
+      <a class="menuitem" href="../" style="text-decoration:none;color:inherit">← Back to the Forge2Forge site</a>
+      <button class="menuitem" data-a="signout">↩︎ Sign out</button>
+      <button class="menuitem" data-a="deleteacct" style="color:var(--bad)">✕ Delete my account and everything in it</button></div>`;
+  $("#scrim").classList.add("show");
+}
+
+/* ----- feedback (preview) ----- */
+const SCREEN_NAMES={forge:"Forge home",today:"Daily question",chat:"Chat",plan:"My Plan",checkin:"Check-in"};
+let FB={type:"Idea"};
+function currentScreen(){ if(!S.user||!S.session) return "Sign-up / welcome"; if(LOCKED) return "Lock screen"; return SCREEN_NAMES[VIEW]||VIEW; }
+function openFeedback(){
+  const types=["Idea","Confusing","Something broke","Love this"];
+  $("#sheet").innerHTML = `<div class="row between"><h2 class="gold" style="font-size:1.3rem">Send feedback</h2><button class="x" data-a="close">✕</button></div>
+    <p class="small muted" style="margin:4px 0 12px">Thanks for testing the Forge. Every idea helps. This goes straight to Jeff and Tyler.</p>
+    <div class="label">What kind?</div>
+    <div class="opts" style="margin-top:6px">${types.map(t=>`<button class="opt ${FB.type===t?'on':''}" data-a="fbtype" data-v="${t}">${t}</button>`).join("")}</div>
+    <div class="label" style="margin-top:14px">About which screen?</div>
+    <select id="fb_screen" style="margin-top:6px">${["Sign-up / welcome","Lock screen","Forge home","Daily question","Chat","My Plan","Check-in","I'm in the fire","Whole app"].map(n=>`<option ${n===FB.screen?'selected':''}>${n}</option>`).join("")}</select>
+    <div class="label" style="margin-top:14px">Tell us</div>
+    <textarea id="fb_text" rows="5" style="margin-top:6px" placeholder="What would make this better? What was confusing? What do you love?">${esc(FB.text||"")}</textarea>
+    <input type="text" id="fb_name" style="margin-top:8px" placeholder="Your name (optional)" value="${esc(FB.name||"")}">
+    <button class="btn primary block" style="margin-top:14px" data-a="fbsend">Send feedback</button>
+    <div class="tiny muted" style="margin-top:8px;text-align:center">Opens your email app with your feedback filled in. Just tap Send.</div>`;
+  $("#scrim").classList.add("show");
+}
+function syncFB(){ const t=$("#fb_text"),n=$("#fb_name"),sc=$("#fb_screen"); if(t)FB.text=t.value; if(n)FB.name=n.value; if(sc)FB.screen=sc.value; }
+function sendFeedback(){
+  syncFB(); if(!(FB.text||"").trim()){ toast("Type your feedback first"); return; }
+  const side=S.user?W().side:"(not signed up)";
+  const body=`${FB.text.trim()}\n\n—\nType: ${FB.type}\nScreen: ${FB.screen}\nSide: ${side}\nFrom: ${FB.name||"(no name)"}\nDevice: ${navigator.userAgent}`;
+  location.href=`mailto:coupleofmessedupguys@forge2forge.com?subject=${encodeURIComponent(`[Forge Preview] ${FB.type} — ${FB.screen}`)}&body=${encodeURIComponent(body)}`;
+  FB={type:"Idea"}; closeSheet(); toast("Thanks! Your email app should open — tap Send.");
+}
+
+/* ---------- render ---------- */
+function renderAll(){
+  document.body.classList.toggle("sis", !!(S.user&&S.session&&S.user.side==="s"));
+  renderLock();
+  if(!S.user||!S.session){ $("#fab").classList.add("hidden"); return; }
+  if(S.cur>=S.forges.length) S.cur=Math.max(0,S.forges.length-1);
+  $("#view").innerHTML = {forge:vForge,today:vToday,chat:vChat,plan:vPlan,checkin:vCheckin}[VIEW]();
+  document.querySelector(".proto").style.display = VIEW==="chat"?"none":"";
+  if(VIEW==="chat"&&F()){ F().seen=Date.now(); save(); }
+  const fab=$("#fab"); fab.classList.toggle("hidden", !S.forges.length); fab.classList.toggle("on", VIEW==="chat");
+  const u=unread(); fab.querySelector(".badge")?.remove(); if(u&&VIEW!=="chat") fab.insertAdjacentHTML("beforeend",`<span class="badge">${u>9?'9+':u}</span>`);
+  document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("on",b.dataset.go===VIEW);b.querySelector(".dot")?.remove();
+    const qDue=S.forges.some(f=>f.members.some(m=>!m.pending)&&!f.myAns);
+    if((b.dataset.go==="today"&&qDue)||(b.dataset.go==="checkin"&&S.plan&&!myChecked())) b.insertAdjacentHTML("beforeend",'<span class="dot"></span>');});
+  $("#sub").textContent = F()?F().name+(S.forges.length>1?` · +${S.forges.length-1} more`:''):W().side;
+}
+function go(v){VIEW=v;renderAll();if(v==='chat')scrollChat();else window.scrollTo(0,0);}
+function closeSheet(){$("#scrim").classList.remove("show");}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){closeSheet();go(g.dataset.go);return;}
+  const t=e.target.closest("[data-a]"); if(!t){if(e.target.id==="scrim")closeSheet();return;}
+  const a=t.dataset.a, id=t.dataset.id, B=MEM().find(b=>b.id===id), w=S.wiz;
+  switch(a){
+    /* auth */
+    case "auth": AUTH=t.dataset.v; PIN=""; PIN1=""; renderLock(); break;
+    case "suside": SIGNUP.name=$("#su_name").value; SIGNUP.handle=$("#su_handle").value; SIGNUP.side=t.dataset.v; renderLock(); break;
+    case "sunext": {SIGNUP.name=$("#su_name").value.trim(); SIGNUP.handle=$("#su_handle").value.trim().replace(/\s+/g,"").toLowerCase();
+      if(!SIGNUP.name||!SIGNUP.handle){toast("Add your name and a username");break;} if(!SIGNUP.side){toast("Pick Brotherhood or Sisterhood");break;}
+      AUTH="signup2"; PIN=""; PIN1=""; renderLock(); break;}
+    case "pin": if(PIN.length<4){PIN+=t.dataset.v; renderLock(); if(PIN.length===4) setTimeout(()=>pinDone(t.dataset.next),120);} break;
+    case "pindel": PIN=PIN.slice(0,-1); renderLock(); break;
+    case "faceid": toast("Face ID ✓ (simulated)"); LOCKED=false; PIN=""; lastActive=Date.now(); renderAll(); break;
+    case "passkey": S.session=true; save(); LOCKED=false; toast("Signed in with passkey (simulated)"); renderAll(); break;
+    case "signout": S.session=false; save(); LOCKED=false; AUTH="welcome"; closeSheet(); renderAll(); break;
+    case "deleteacct": closeSheet(); S=blank(); save(); AUTH="welcome"; LOCKED=false; renderAll(); toast("Account and all data deleted"); break;
+    case "menu": openMenu(); break;
+    case "locknow": lockNow(); break;
+    case "autolock": S.autolock=t.dataset.v; save(); openMenu(); break;
+    case "reset": try{localStorage.removeItem("forgeProto4");}catch(e){} S=blank(); AUTH="welcome"; LOCKED=false; SIGNUP={}; closeSheet(); renderAll(); toast("Demo reset"); break;
+
+    /* forges */
+    case "switch": S.cur=+t.dataset.i; THREAD="all"; save(); renderAll(); if(VIEW==="chat") scrollChat(); break;
+    case "thread": THREAD=id; renderAll(); scrollChat(); break;
+    case "send": sendChat(); break;
+    case "feedback": if(!FB.text) FB.screen=currentScreen(); if($("#scrim").classList.contains("show")&&$("#sheet").textContent.includes("I'm in the fire")) FB.screen="I'm in the fire"; openFeedback(); break;
+    case "fbtype": syncFB(); FB.type=t.dataset.v; openFeedback(); break;
+    case "fbsend": sendFeedback(); break;
+    case "openchat": if(VIEW==="chat"){go("forge");} else {go("chat");} break;
+    case "dm": THREAD=id; go("chat"); break;
+    case "newforge": openStartOrJoin(); break;
+    case "create": PICK=[]; PICK.fname=""; SEARCH=""; openCreate(false); break;
+    case "addmore": PICK=[]; SEARCH=""; openCreate(true); break;
+    case "pick": {const adding=!$("#fname"); if((adding?MEM().length:0)+PICK.length>=5){toast("A Forge tops out at 6 people");break;} PICK.push(id); openCreate(adding); break;}
+    case "unpick": PICK=PICK.filter(x=>x!==id); openCreate(!$("#fname")); break;
+    case "tocovenant": PICK.fname=($("#fname").value||"").trim(); if(!PICK.fname){toast("Give your Forge a name");break;} openCovenant("docreate"); break;
+    case "docreate": {if(!$("#cov").checked){toast("Agree to the covenant first");break;}
+      S.forges.push(newForge(PICK.fname, PICK.map(pid=>mkMember(pid,true)))); S.cur=S.forges.length-1; VIEW="forge";
+      save(); closeSheet(); renderAll(); toast("Forge created. Invites sent."); break;}
+    case "sendinvites": MEM().push(...PICK.map(pid=>mkMember(pid,true))); save(); closeSheet(); renderAll(); toast("Invites sent"); break;
+    case "acceptall": MEM().forEach(m=>m.pending=false); save(); renderAll(); toast("They're in. Your Forge is lit."); break;
+    case "join": openJoin(); break;
+    case "joinnext": openCovenant("dojoin"); break;
+    case "dojoin": {if(!$("#cov").checked){toast("Agree to the covenant first");break;}
+      const sets=JOINABLE[S.user.side], have=S.forges.map(f=>f.name), set=sets.find(x=>!have.includes(x.name))||sets[0];
+      S.forges.push(newForge(set.name, set.ids.map(pid=>mkMember(pid,false)))); S.cur=S.forges.length-1; VIEW="forge";
+      save(); closeSheet(); renderAll(); toast(`Welcome to ${set.name}.`); break;}
+    case "leave": {const n=F().name; S.forges.splice(S.cur,1); S.cur=0; save(); renderAll(); toast(`You left ${n}. They can no longer see anything you shared.`); break;}
+    case "covenantview": openCovenant("view"); break;
+
+    /* forge actions */
+    case "help": openHelp(false); break;
+    case "close": closeSheet(); break;
+    case "nudge": toast(`Nudge sent to ${first(B.name)}: "Your Forge is waiting on you."`); break;
+    case "call": toast(`Calling ${first(B.name)}… (opens your phone in the real app)`); break;
+    case "pray": toast(`${first(B.name)} will see you're praying.`); break;
+    case "pastor": openPastor(); break;
+    case "togopt": t.classList.toggle("on"); break;
+    case "savepastor": {const n=$("#pname").value.trim(); if(!n){toast("Add a name");break;} S.pastor={name:n,accepted:false};save();closeSheet();renderAll();toast(`Invite sent to ${n}`);break;}
+    case "acceptdemo": {const n=$("#pname").value.trim()||S.pastor.name||(S.user.side==='s'?"Ms. Karen":"Pastor Tyler"); S.pastor={name:n,accepted:true};save();closeSheet();renderAll();toast(`${n} accepted`);break;}
+    case "alertforge": {const n=[...document.querySelectorAll(".hf")].filter(x=>x.checked).length; if(!n){toast("Pick at least one Forge");break;} closeSheet(); toast(`${n>1?n+' Forges have':'Your Forge has'} been alerted. Stay by your phone.`); break;}
+    case "alertpastor": closeSheet(); toast(`${S.pastor.name} has been alerted.`); break;
+    case "findchurch": closeSheet(); toast("Opens Help Me Find a Church on forge2forge.com"); break;
+
+    /* question */
+    case "postans": {const v=$("#ans").value.trim(); if(!v){toast("Write something first");break;}
+      F().myAns=v; save(); renderAll(); if(CRISIS_WORDS.test(v)) openHelp(true); else toast("Posted. Answers unlocked."); break;}
+    case "editans": F().myAns=null; save(); renderAll(); break;
+    case "react": {const f=F(), k=id+t.dataset.k; f.myReacts[k]=!f.myReacts[k]; save(); renderAll();
+      if(t.dataset.k==="c"&&f.myReacts[k]) toast(`${first(B.name)} gets a heads-up that you're calling.`); break;}
+
+    /* plan wizard */
+    case "wizstart": S.wiz=newWiz(t.dataset.p); save(); renderAll(); break;
+    case "tog": {syncWiz(); const arr=w[t.dataset.f], v=t.dataset.v, i=arr.indexOf(v); i<0?arr.push(v):arr.splice(i,1); save(); renderAll(); break;}
+    case "one": syncWiz(); w[t.dataset.f]=t.dataset.v; save(); renderAll(); break;
+    case "wizadd": {syncWiz(); const f=t.dataset.f, v=($("#w_add").value||"").trim(); if(!v){toast("Type it first");break;}
+      if(!w.custom[f].includes(v)) w.custom[f].push(v); if(!w[f].includes(v)) w[f].push(v); save(); renderAll(); setTimeout(()=>$("#w_add")?.focus(),0); break;}
+    case "wizback": syncWiz(); if(w.step===0) S.wiz=null; else w.step--; save(); renderAll(); break;
+    case "wiznext": {syncWiz(); const crisis=CRISIS_WORDS.test((w.free||"")+" "+(w.other||"")+" "+w.custom.lies.join(" "));
+      if(w.step<WSTEPS.length-1) w.step++; else {S.plan=buildPlan(w); S.wiz=null; toast("Plan forged. Make it your own.");}
+      save(); renderAll(); window.scrollTo(0,0); if(crisis) openHelp(true); break;}
+    case "reforge": {const p=S.plan, nw=newWiz("build");
+      Object.assign(nw,{fire:(p.keys||[]).slice(),long:p.long||"",when:p.when.slice(),lies:p.lies.slice(),hurt:p.hurt.slice(),
+        commit:p.commit.slice(),bounds:p.bounds.slice(),qs:p.qs.slice(),free:p.free,share:p.share});
+      nw.custom={lies:p.lies.slice(),commit:p.commit.slice(),bounds:p.bounds.slice(),qs:p.qs.slice()};
+      S.wiz=nw; save(); renderAll(); break;}
+
+    /* plan edits */
+    case "add": S.plan[t.dataset.f].push(""); save(); renderAll(); setTimeout(()=>{const ins=document.querySelectorAll(`[data-f="${t.dataset.f}"][data-a="edit"]`);ins[ins.length-1]?.focus();},0); break;
+    case "del": S.plan[t.dataset.f].splice(+t.dataset.i,1); save(); renderAll(); break;
+
+    /* check-in */
+    case "mark": S.checkins[todayKey()].items[t.dataset.i]=t.dataset.v; save(); renderAll(); break;
+    case "alldone": {const c=S.checkins[todayKey()]; S.plan.commit.forEach((_,i)=>c.items[i]="d"); save(); renderAll(); break;}
+    case "clean": S.checkins[todayKey()].clean=t.dataset.v; save(); renderAll(); break;
+    case "submitci": {const c=S.checkins[todayKey()]; c.note=$("#note").value.trim();
+      const vals=S.plan.commit.map((_,i)=>c.items[i]); if(vals.some(v=>!v)){toast("Mark each commitment first");break;}
+      c.score=vals.every(v=>v==="d")?"d":vals.some(v=>v==="d"||v==="p")?"p":"m"; c.done=true; save(); renderAll();
+      if(CRISIS_WORDS.test(c.note)) openHelp(true); else if(c.fire>=8) toast("Fire's running hot. Your Forge will see it."); else toast("Checked in. Iron sharpens iron."); break;}
+  }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&e.target.id==="chatin"){ e.preventDefault(); sendChat(); return; } if(e.key==="Enter"&&e.target.id==="w_add"){ e.preventDefault(); document.querySelector('[data-a="wizadd"]')?.click(); } });
+document.addEventListener("input",e=>{
+  const t=e.target, a=t.dataset.a;
+  if(a==="fire"){S.checkins[todayKey()].fire=+t.value; $("#fl").textContent=t.value; save();}
+  if(a==="edit"){S.plan[t.dataset.f][+t.dataset.i]=t.value; save();}
+  if(a==="editesc"){S.plan.escape=t.value; save();}
+  if(a==="editfree"){S.plan.free=t.value; save();}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.a==="monitor"){S.monitor=t.value;save();renderAll();}
+  if(t.dataset.a==="fshare"){S.forges[+t.dataset.i].share=t.value;save();renderAll();toast(`${S.forges[+t.dataset.i].name} now sees: ${SHARES[t.value]}`);}
+  if(t.dataset.a==="edit"){S.plan[t.dataset.f]=S.plan[t.dataset.f].filter(x=>x.trim());save();renderAll();}
+});
+function syncWiz(){const w=S.wiz;if(!w)return;const o=$("#w_other"),f=$("#w_free");if(o)w.other=o.value;if(f)w.free=f.value;}
+
+renderAll();
+</script>
+</body>
+</html>
