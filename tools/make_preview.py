@@ -69,6 +69,17 @@ s = s[:i] + 'id="latestGrid">\n      <a class="ep plate" href="https://www.youtu
 rep('<div class="ep-grid two" id="latestGrid">', '<div class="ep-grid" id="latestGrid">')
 rep("if(f){ $('latestGrid').innerHTML=full.slice(0,2).map(card).join(''); }", "if(f){ $('latestGrid').innerHTML=full.slice(0,3).map(card).join(''); }")
 rep("new Set(full.slice(0,2).map(v=>v.id))", "new Set(full.slice(0,3).map(v=>v.id))")
+
+# If YouTube can't be reached from the preview address, fall back to a built-in copy of the episode list
+import json as _json, base64 as _b64
+_eps = _json.load(open(pathlib.Path(__file__).parent/'episodes_fallback.json', encoding='utf-8'))
+rep("load().then(vids=>{", "const PV_EPS=" + _json.dumps(_eps, ensure_ascii=False) + ";\n  load().catch(()=>null).then(v=>(v&&v.length)?v:PV_EPS.map(x=>({...x,thumb:x.thumb||`https://i.ytimg.com/vi/${x.id}/maxresdefault.jpg`}))).then(vids=>{")
+
+# About photo: use the copy with the word "Detours!!" removed
+_k = '<div class="studio reveal"><img src="data:image/webp;base64,'
+_i = s.find(_k); _j = s.find('"', _i + len(_k))
+if _i < 0: sys.exit('about photo not found')
+s = s[:_i] + _k + _b64.b64encode(open(pathlib.Path(__file__).parent/'about-photo.webp', 'rb').read()).decode() + s[_j:]
 # --- switch off auto-update, install, service worker and notifications
 rep("async function check(){", "async function check(){return;")
 rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")
