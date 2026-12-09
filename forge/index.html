@@ -338,19 +338,38 @@ body.authui .app, body.authui nav, body.authui .fab{visibility:hidden}
 .top .t{min-width:0}
 .top .iconbtn{width:32px;height:32px;flex:none}
 .top .firebtn{padding:7px 8px;font-size:.76rem;flex:none}
+
+/* header: one sticky block (title row + preview bar), clear of the phone's status bar */
+.top{flex-direction:column;align-items:stretch;gap:0!important;padding:0!important}
+.toprow{display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+.top .previewbar{position:static;top:auto;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lock .in{padding-top:calc(40px + env(safe-area-inset-top))!important}
+
+/* Sisterhood: no gold left */
+.sis .regen{color:#e8a9c6;border-color:rgba(217,163,185,.35)}
+.sis .switch button,.sis .threads button,.sis .switch button.add{border-color:rgba(217,163,185,.32)}
+.sis .msg .who{color:#e8a9c6}
+.sis .chip.wait{color:#ff8fbf;border-color:rgba(255,122,179,.4)}
+.sis .seg{border-color:rgba(217,163,185,.3)}
+.sis .seg button+button{border-left-color:rgba(217,163,185,.2)}
+.sis .seg button.on.p{background:rgba(201,160,255,.16);color:#d4b3ff}
+.sis .week div.y{background:rgba(201,160,255,.15);color:#d4b3ff;border-color:rgba(201,160,255,.3)}
+.sis .ans{border-color:rgba(217,163,185,.12)}
 </style>
 </head>
 <body>
 <canvas id="embers" aria-hidden="true"></canvas>
 <div class="app">
   <header class="top">
+  <div class="toprow">
     <img src="shield.png?v=1" alt="">
     <div class="t"><h1 class="gold">THE FORGE</h1><div class="sub" id="sub"></div></div>
     <button class="firebtn" data-a="help"><span class="fl">🔥</span> In the fire</button>
     <button class="iconbtn" data-a="refresh" aria-label="Get the newest version" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
     <button class="iconbtn" data-a="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-  </header>
+  </div>
   <div class="previewbar">Preview · sample data only · don't type anything real</div>
+  </header>
   <main id="view"></main>
   <div class="proto">Prototype — sample people, nothing leaves this page. <button data-a="reset">Reset demo</button><div style="margin-top:8px;font-size:.7rem"><b>Confidential beta.</b> Forge2Forge™ and The Forge are works in progress by Forge2Forge. © 2026 Forge2Forge. All rights reserved. This preview is shared privately for testing — please don't share the link, screenshots, or ideas from it without permission.</div>
 <div style="margin-top:8px;font-size:.68rem">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</div></div>

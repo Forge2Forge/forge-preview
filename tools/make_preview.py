@@ -49,6 +49,9 @@ rep("setTimeout(()=>location.reload(),400);", "setTimeout(()=>location.replace(l
 # --- home-screen name for the preview, so it isn't confused with the real app
 s = s.replace('<meta name="apple-mobile-web-app-title" content="Forge2Forge">', '<meta name="apple-mobile-web-app-title" content="F2F Preview">', 1)
 
+
+# --- home-screen status bar: solid black so the Preview bar and menu are never under the clock/battery
+s = s.replace('<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">', '<meta name="apple-mobile-web-app-status-bar-style" content="black">', 1)
 # --- switch off auto-update, install, service worker and notifications
 rep("async function check(){", "async function check(){return;")
 rep("try{ if('serviceWorker' in navigator && location.protocol==='https:'){", "try{ if(false){")
