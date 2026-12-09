@@ -736,7 +736,7 @@ function vForge(){
     </div>
     <div class="card"><div class="label">While you wait</div>
       <p class="small" style="margin-top:6px">You can build your plan now. It'll be ready to share when your Forge comes together.</p>
-      <button class="btn ghost block" style="margin-top:10px" data-go="plan">Build my plan</button></div>`;
+      <button class="btn ghost block" style="margin-top:10px" data-go="plan">Build a plan</button></div>`;
   const f=F(), heat=forgeHeat(), M=active(), pend=MEM().filter(m=>m.pending&&!m.invite), hot=M.filter(b=>b.hotDays>=3);
   return `${switcher()}
   ${pend.length?`<div class="alert"><div class="ic">⏳</div><div><b>Waiting on ${pend.length} ${pend.length>1?w.sibs:w.sib} to accept.</b>
@@ -947,14 +947,13 @@ function vPlan(){
       <img class="two" src="two.png?v=1" alt="" style="height:70px;margin:6px auto 4px;display:block">
       <h2 class="gold" style="font-size:1.4rem">Forge your plan</h2>
       <p class="small muted" style="margin:6px 0 14px">Iron doesn't get shaped in one shot. Start by naming what's in the fire, then build the plan your ${W().sibs} will help you keep.</p>
-      <button class="btn primary block" data-a="wizstart" data-p="build">Help me build my plan</button>
-      <button class="btn ghost block" style="margin-top:8px" data-a="wizstart" data-p="own">I already have a plan</button>
+      <button class="btn primary block" data-a="wizstart" data-p="build">Build a plan</button>
       <div class="tiny muted" style="margin-top:10px">Use it before, during or after Re:generation — or bring in the plan from your step group.</div>
     </div>`;
   return vWizard();
 }
-const WSTEPS=["fire","long","when","lies","hurt","commit","bounds","qs","free","share"];
-const STEP_SEC={fire:"Heat",long:"Heat",when:"Quench",lies:"Heat",hurt:"Heat",commit:"Hammer",bounds:"Hammer",qs:"Sharpen",free:"Temper",share:"Sharpen"};
+const WSTEPS=["fire","long","when","lies","hurt","commit","bounds","qs","free","notes","share"];
+const STEP_SEC={fire:"Heat",long:"Heat",when:"Quench",lies:"Heat",hurt:"Heat",commit:"Hammer",bounds:"Hammer",qs:"Sharpen",free:"Temper",notes:"Temper",share:"Sharpen"};
 function wizKeys(w){return w.fire.length?w.fire:["other"];}
 function suggest(w,field){
   const T=wizKeys(w).map(k=>STRUGGLES[k]);
@@ -995,6 +994,8 @@ function vWizard(){
     <div class="count">${w.qs.length} picked</div>${checklist(w,"qs","Add my own question…")}`;
   if(st==="free") body=`${head("What does freedom look like a year from now?")}
     <textarea id="w_free" rows="4" placeholder="Paint the picture. Who are you? What's different?">${esc(w.free)}</textarea>`;
+  if(st==="notes") body=`${head("Anything else to add?","Optional. Notes from your Re:gen step group, things your sponsor or pastor told you, or anything this plan didn't cover.")}
+    <textarea id="w_notes" rows="5" placeholder="Add any notes for your plan…">${esc(w.notes||"")}</textarea>`;
   if(st==="share") body=`${head(`How much should your ${W().sibs} see?`,"This is the starting point. You can set it differently for each Forge you're in.")}
     ${SHARE().map(s=>`<button class="radio ${w.share===s.k?'on':''}" data-a="one" data-f="share" data-v="${s.k}"><b>${s.t}</b><span class="small muted">${s.d}</span></button>`).join("")}`;
   const canNext = st==="fire"?w.fire.length : st==="long"?w.long : st==="commit"?w.commit.length : true;
@@ -1003,7 +1004,7 @@ function vWizard(){
       <button class="btn primary" style="flex:1" data-a="wiznext" ${canNext?'':'disabled'}>${w.step===WSTEPS.length-1?'Forge my plan':'Next'}</button></div></div>`;
 }
 function newWiz(path){
-  return {step:0,path,fire:[],other:"",long:"",when:[],lies:[],hurt:[],commit:[],bounds:[],qs:[],free:"",share:"commit",
+  return {step:0,path,fire:[],other:"",long:"",when:[],lies:[],hurt:[],commit:[],bounds:[],qs:[],free:"",notes:"",share:"commit",
     custom:{lies:[],commit:[],bounds:[],qs:[]}};
 }
 function buildPlan(w){
@@ -1011,7 +1012,7 @@ function buildPlan(w){
   return {keys, fire:keys.map(k=>k==="other"&&w.other?w.other:STRUGGLES[k].label), long:w.long, hurt:w.hurt.slice(), lies:w.lies.slice(),
     verse:STRUGGLES[keys[0]].verse, commit:w.commit.slice(), bounds:w.bounds.slice(), when:w.when.slice(),
     escape:"Get up, get out of the room, and text my Forge before I do anything else.",
-    free:w.free, qs:w.qs.slice(), share:w.share, created:todayKey()};
+    free:w.free, notes:w.notes||"", qs:w.qs.slice(), share:w.share, created:todayKey()};
 }
 function list(field,items,ph){
   return `<ul>${items.map((x,i)=>`<li><div class="editable"><input type="text" value="${esc(x)}" data-a="edit" data-f="${field}" data-i="${i}"><button class="x" data-a="del" data-f="${field}" data-i="${i}">✕</button></div></li>`).join("")}</ul>
@@ -1041,7 +1042,9 @@ function vPlanView(){
     <div class="sec"><div class="h"><h3 class="gold">Temper</h3><span class="tiny muted">Staying the course</span></div>
       <div class="small" style="margin-top:6px"><b>Freedom a year from now:</b></div>
       <textarea rows="3" data-a="editfree" style="margin-top:6px">${esc(p.free)}</textarea>
-      <div class="tiny muted" style="margin-top:6px">Once a month you'll be asked to re-forge this plan as you grow.</div></div>
+      <div class="tiny muted" style="margin-top:6px">Once a month you'll be asked to re-forge this plan as you grow.</div>
+      <div class="small" style="margin-top:12px"><b>My notes:</b></div>
+      <textarea rows="3" data-a="editnotes" style="margin-top:6px" placeholder="Add any notes for your plan…">${esc(p.notes||"")}</textarea></div>
     <div class="sec"><div class="h"><h3 class="gold">Sharpen</h3><span class="tiny muted">What my ${w.sibs} ask me every week</span></div>
       ${list("qs",p.qs,"Add a question")}
       <div class="small" style="margin-top:12px"><b>What each Forge sees</b></div>
@@ -1056,7 +1059,7 @@ function vPlanView(){
 function vCheckin(){
   if(!S.plan) return `<div class="card rivets" style="text-align:center"><h2 class="gold">Forge your plan first</h2>
     <p class="small muted" style="margin:6px 0 12px">Your daily check-in is built from the commitments you pick in your plan.</p>
-    <button class="btn primary block" data-go="plan">Build my plan</button></div>`;
+    <button class="btn primary block" data-go="plan">Build a plan</button></div>`;
   const k=todayKey(); const c=S.checkins[k]||(S.checkins[k]={items:{},fire:5,note:""}); c.items=c.items||{};
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d;}), cls={d:"g",p:"y",m:"r"};
   const n=S.forges.length;
@@ -1278,12 +1281,12 @@ document.addEventListener("click",e=>{
     case "wizadd": {syncWiz(); const f=t.dataset.f, v=($("#w_add").value||"").trim(); if(!v){toast("Type it first");break;}
       if(!w.custom[f].includes(v)) w.custom[f].push(v); if(!w[f].includes(v)) w[f].push(v); save(); renderAll(); setTimeout(()=>$("#w_add")?.focus(),0); break;}
     case "wizback": syncWiz(); if(w.step===0) S.wiz=null; else w.step--; save(); renderAll(); break;
-    case "wiznext": {syncWiz(); const crisis=CRISIS_WORDS.test((w.free||"")+" "+(w.other||"")+" "+w.custom.lies.join(" "));
+    case "wiznext": {syncWiz(); const crisis=CRISIS_WORDS.test((w.free||"")+" "+(w.notes||"")+" "+(w.other||"")+" "+w.custom.lies.join(" "));
       if(w.step<WSTEPS.length-1) w.step++; else {S.plan=buildPlan(w); S.wiz=null; toast("Plan forged. Make it your own.");}
       save(); renderAll(); window.scrollTo(0,0); if(crisis) openHelp(true); break;}
     case "reforge": {const p=S.plan, nw=newWiz("build");
       Object.assign(nw,{fire:(p.keys||[]).slice(),long:p.long||"",when:p.when.slice(),lies:p.lies.slice(),hurt:p.hurt.slice(),
-        commit:p.commit.slice(),bounds:p.bounds.slice(),qs:p.qs.slice(),free:p.free,share:p.share});
+        commit:p.commit.slice(),bounds:p.bounds.slice(),qs:p.qs.slice(),free:p.free,notes:p.notes||"",share:p.share});
       nw.custom={lies:p.lies.slice(),commit:p.commit.slice(),bounds:p.bounds.slice(),qs:p.qs.slice()};
       S.wiz=nw; save(); renderAll(); break;}
 
@@ -1308,6 +1311,7 @@ document.addEventListener("input",e=>{
   if(a==="edit"){S.plan[t.dataset.f][+t.dataset.i]=t.value; save();}
   if(a==="editesc"){S.plan.escape=t.value; save();}
   if(a==="editfree"){S.plan.free=t.value; save();}
+  if(a==="editnotes"){S.plan.notes=t.value; save();}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
@@ -1315,7 +1319,7 @@ document.addEventListener("change",e=>{
   if(t.dataset.a==="fshare"){S.forges[+t.dataset.i].share=t.value;save();renderAll();toast(`${S.forges[+t.dataset.i].name} now sees: ${SHARES[t.value]}`);}
   if(t.dataset.a==="edit"){S.plan[t.dataset.f]=S.plan[t.dataset.f].filter(x=>x.trim());save();renderAll();}
 });
-function syncWiz(){const w=S.wiz;if(!w)return;const o=$("#w_other"),f=$("#w_free");if(o)w.other=o.value;if(f)w.free=f.value;}
+function syncWiz(){const w=S.wiz;if(!w)return;const o=$("#w_other"),f=$("#w_free"),n=$("#w_notes");if(o)w.other=o.value;if(f)w.free=f.value;if(n)w.notes=n.value;}
 
 /* ember fire: rises from the bottom, orange for brothers, pink for sisters */
 (()=>{
