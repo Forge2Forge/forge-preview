@@ -737,7 +737,7 @@ function vForge(){
     <div class="card"><div class="label">While you wait</div>
       <p class="small" style="margin-top:6px">You can build your plan now. It'll be ready to share when your Forge comes together.</p>
       <button class="btn ghost block" style="margin-top:10px" data-go="plan">Build my plan</button></div>`;
-  const f=F(), heat=forgeHeat(), M=active(), pend=MEM().filter(m=>m.pending), hot=M.filter(b=>b.hotDays>=3);
+  const f=F(), heat=forgeHeat(), M=active(), pend=MEM().filter(m=>m.pending&&!m.invite), hot=M.filter(b=>b.hotDays>=3);
   return `${switcher()}
   ${pend.length?`<div class="alert"><div class="ic">⏳</div><div><b>Waiting on ${pend.length} ${pend.length>1?w.sibs:w.sib} to accept.</b>
     <div class="small muted" style="margin:2px 0 8px">${pend.map(m=>esc(first(m.name))).join(", ")} ${pend.length>1?'have':'has'} an invite and must agree to the covenant to join.</div>
@@ -767,7 +767,7 @@ function vForge(){
       ${myChecked()?'<span class="chip ok">✓ In</span>':`<button class="btn sm primary" data-go="${S.plan?'checkin':'plan'}">${S.plan?'Check in':'Build plan'}</button>`}</div>
     ${MEM().map(b=>`
     <div class="bro"><div class="av ${!b.pending&&b.checked?'on':''}">${esc(b.name[0])}</div>
-      <div class="info"><div class="name">${esc(b.name)} <span class="tiny muted">@${esc(b.handle)}</span></div>
+      <div class="info"><div class="name">${esc(b.name)} <span class="tiny muted">${b.invite?"(email/phone invite)":"@"+esc(b.handle)}</span></div>
         <div class="tiny muted">${b.pending?'Invite sent':b.checked?`${flames(b.fire)} &nbsp;fire ${b.fire}/10 · ${b.streak}-day streak`:'Hasn\'t checked in today'}</div></div>
       ${b.pending?'<span class="chip">Pending</span>':b.checked?(b.fire>=7?'<span class="chip hot">Hot</span>':'<span class="chip ok">✓ In</span>')
                   :`<button class="btn sm ghost" data-a="nudge" data-id="${b.id}">Nudge</button>`}
@@ -807,21 +807,35 @@ function openStartOrJoin(){
     <button class="btn ghost block" style="margin-top:8px" data-a="join">Join with a code</button>`;
   $("#scrim").classList.add("show");
 }
+function maskContact(v){ v=String(v).trim();
+  if(v.includes("@")){ const [u,d]=v.split("@"); return (u[0]||"")+"•••@"+d; }
+  const dg=v.replace(/\D/g,""); return "(•••) •••-"+dg.slice(-4); }
+const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+const isPhone = v => v.replace(/\D/g,"").length>=10 && /^[\d\s().+-]+$/.test(v.trim());
+function personById(id){ if(String(id).startsWith("c:")) return {id, name:maskContact(id.slice(2)), handle:"invited", invite:true};
+  return DIRECTORY[S.user.side].find(p=>p.id===id); }
 function openCreate(addOnly){
-  const w=W(), inForge=MEM();
-  const pool=DIRECTORY[S.user.side].filter(p=>!(addOnly&&inForge.find(m=>m.id===p.id)));
-  const q=SEARCH.trim().toLowerCase().replace(/^@/,"");
-  const results=q?pool.filter(p=>p.handle.includes(q)||p.name.toLowerCase().includes(q)):pool;
+  const w=W(), inForge=MEM(), raw=SEARCH.trim(), q=raw.toLowerCase().replace(/^@/,"");
+  const match = q ? DIRECTORY[S.user.side].find(p=>p.handle.toLowerCase()===q && !(addOnly&&inForge.find(m=>m.id===p.id))) : null;
+  const contact = !match && (isEmail(raw)||isPhone(raw)) ? raw : "";
+  const picked = PICK.map(personById).filter(Boolean);
+  let result = "";
+  if(match) result = `<div class="member"><div class="av">${esc(match.name[0])}</div><div class="h"><b>${esc(match.name)}</b> <span class="tiny muted">@${esc(match.handle)}</span></div>
+      ${PICK.includes(match.id)?`<button class="btn sm primary" data-a="unpick" data-id="${match.id}">✓ Added</button>`:`<button class="btn sm ghost" data-a="pick" data-id="${match.id}">Request</button>`}</div>`;
+  else if(contact) result = `<div class="member"><div class="av">✉</div><div class="h"><b>${esc(maskContact(contact))}</b><div class="tiny muted">We'll send an invite. If they're already on the Forge, they'll get your request.</div></div>
+      ${PICK.includes("c:"+contact)?`<button class="btn sm primary" data-a="unpick" data-id="c:${esc(contact)}">✓ Added</button>`:`<button class="btn sm ghost" data-a="pick" data-id="c:${esc(contact)}">Invite</button>`}</div>`;
+  else if(q) result = `<div class="small muted" style="padding:10px 0">No ${w.sib} with that exact username. Check the spelling, or invite by email or phone.</div>`;
   $("#sheet").innerHTML = `
     <div class="row between"><h2 class="gold" style="font-size:1.3rem">${addOnly?`Invite a ${w.sib}`:`Start a ${w.side} Forge`}</h2><button class="x" data-a="close">✕</button></div>
     ${addOnly?'':`<div class="label" style="margin-top:10px">Name your Forge</div><input type="text" id="fname" placeholder="e.g. ${S.user.side==='s'?'Refined':'Iron Brothers'}" value="${esc(PICK.fname||"")}">`}
-    <div class="label" style="margin-top:14px">Add ${w.sibs} by username</div>
-    <input type="text" id="fsearch" placeholder="Search usernames…" value="${esc(SEARCH)}" autocapitalize="off">
-    <div class="tiny muted" style="margin-top:6px">Only ${w.sibs} who already have a Forge account show up. ${S.user.side==='s'?'Brothers':'Sisters'} never appear here.</div>
-    <div id="results">${results.map(p=>`<div class="member"><div class="av">${esc(p.name[0])}</div><div class="h"><b>${esc(p.name)}</b> <span class="tiny muted">@${esc(p.handle)}</span></div>
-       ${PICK.includes(p.id)?`<button class="btn sm primary" data-a="unpick" data-id="${p.id}">✓ Added</button>`:`<button class="btn sm ghost" data-a="pick" data-id="${p.id}">Add</button>`}</div>`).join("")||'<div class="small muted" style="padding:10px 0">No one by that username.</div>'}</div>
+    <div class="label" style="margin-top:14px">Invite ${w.sibs} you know</div>
+    <input type="text" id="fsearch" placeholder="Exact username, email or phone" value="${esc(SEARCH)}" autocapitalize="off" autocomplete="off">
+    <div class="tiny muted" style="margin-top:6px">For privacy, nobody can browse who's on the Forge. Type their exact username, or their email or phone to send an invite. They have to accept before they're in.</div>
+    <div class="tiny muted" style="margin-top:4px"><i>Demo usernames: ${DIRECTORY[S.user.side].map(p=>p.handle).join(", ")}</i></div>
+    <div id="results">${result}</div>
+    ${picked.length?`<div class="label" style="margin-top:14px">Requests to send</div>${picked.map(p=>`<div class="member"><div class="av">${p.invite?'✉':esc(p.name[0])}</div><div class="h"><b>${esc(p.name)}</b> <span class="tiny muted">${p.invite?'invite':'@'+esc(p.handle)}</span></div><button class="x" data-a="unpick" data-id="${esc(p.id)}">✕</button></div>`).join("")}`:''}
     <div class="small" style="margin-top:12px"><b>${PICK.length}</b> selected · a Forge is 4–6 people including you</div>
-    <button class="btn primary block" style="margin-top:12px" data-a="${addOnly?'sendinvites':'tocovenant'}" ${PICK.length?'':'disabled'}>${addOnly?'Send invites':'Next: the covenant'}</button>`;
+    <button class="btn primary block" style="margin-top:12px" data-a="${addOnly?'sendinvites':'tocovenant'}" ${PICK.length?'':'disabled'}>${addOnly?'Send requests':'Next: the covenant'}</button>`;
   $("#scrim").classList.add("show");
   const s=$("#fsearch"); s.oninput=()=>{SEARCH=s.value;const pos=s.selectionStart;openCreate(addOnly);const n=$("#fsearch");n.focus();n.setSelectionRange(pos,pos);};
   const f=$("#fname"); if(f) f.oninput=()=>{PICK.fname=f.value;};
@@ -849,7 +863,9 @@ function openJoin(){
     <button class="btn primary block" style="margin-top:12px" data-a="joinnext">Next: the covenant</button>`;
   $("#scrim").classList.add("show");
 }
-const mkMember = (id,pending) => Object.assign(JSON.parse(JSON.stringify(DIRECTORY[S.user.side].find(p=>p.id===id))),{pending});
+const mkMember = (id,pending) => String(id).startsWith("c:")
+  ? {id, name:maskContact(id.slice(2)), handle:"invite sent", invite:true, pending:true, checked:false, fire:null, streak:0, hotDays:0, ans:null, reacts:{f:0,p:0,c:0}}
+  : Object.assign(JSON.parse(JSON.stringify(DIRECTORY[S.user.side].find(p=>p.id===id))),{pending});
 const newForge = (name,members) => {
   const seed=(SEED_CHAT[S.user.side+":"+name]||[]).map(([from,text],i)=>({from,text,t:Date.now()-(5-i)*3600e3}));
   return {name,code:"F2F-"+Math.random().toString(36).slice(2,6).toUpperCase(),members,myAns:null,myReacts:{},share:S.plan?S.plan.share:"commit",
@@ -1205,14 +1221,14 @@ document.addEventListener("click",e=>{
     case "newforge": openStartOrJoin(); break;
     case "create": PICK=[]; PICK.fname=""; SEARCH=""; openCreate(false); break;
     case "addmore": PICK=[]; SEARCH=""; openCreate(true); break;
-    case "pick": {const adding=!$("#fname"); if((adding?MEM().length:0)+PICK.length>=5){toast("A Forge tops out at 6 people");break;} PICK.push(id); openCreate(adding); break;}
+    case "pick": {const adding=!$("#fname"); if((adding?MEM().length:0)+PICK.length>=5){toast("A Forge tops out at 6 people");break;} PICK.push(id); SEARCH=""; openCreate(adding); setTimeout(()=>$("#fsearch")?.focus(),0); break;}
     case "unpick": PICK=PICK.filter(x=>x!==id); openCreate(!$("#fname")); break;
     case "tocovenant": PICK.fname=($("#fname").value||"").trim(); if(!PICK.fname){toast("Give your Forge a name");break;} openCovenant("docreate"); break;
     case "docreate": {if(!$("#cov").checked){toast("Agree to the covenant first");break;}
       S.forges.push(newForge(PICK.fname, PICK.map(pid=>mkMember(pid,true)))); S.cur=S.forges.length-1; VIEW="forge";
       save(); closeSheet(); renderAll(); toast("Forge created. Invites sent."); break;}
     case "sendinvites": MEM().push(...PICK.map(pid=>mkMember(pid,true))); save(); closeSheet(); renderAll(); toast("Invites sent"); break;
-    case "acceptall": MEM().forEach(m=>m.pending=false); save(); renderAll(); toast("They're in. Your Forge is lit."); break;
+    case "acceptall": MEM().forEach(m=>{ if(!m.invite) m.pending=false; }); save(); renderAll(); toast(MEM().some(m=>m.invite)?"They're in. Email/phone invites stay pending until those people sign up.":"They're in. Your Forge is lit."); break;
     case "join": openJoin(); break;
     case "joinnext": openCovenant("dojoin"); break;
     case "dojoin": {if(!$("#cov").checked){toast("Agree to the covenant first");break;}
