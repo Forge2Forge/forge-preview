@@ -361,7 +361,7 @@ nav button,nav .navlink{font-size:.66rem!important;letter-spacing:.05em!importan
 nav .navlink{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--dim);font-family:'Barlow Condensed';font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
 nav .navlink svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 </style>
-<meta name="forge-build" content="20261209150920">
+<meta name="forge-build" content="20261211091725">
 <script>/* auto-update: reload when a newer build is live */(function(){var M=document.querySelector('meta[name="forge-build"]');if(!M)return;var cur=M.content,busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/name="forge-build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k='forge-build-tried';try{if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1])}catch(e){}var q=new URLSearchParams(location.search);q.delete('vchk');q.set('r',m[1]);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(function(){}).then(function(){busy=0})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});addEventListener('pageshow',function(e){if(e.persisted)chk()});})();</script>
 </head>
 <body>
@@ -572,6 +572,9 @@ const DIRECTORY = {
      P("rachel","Rachel B.","rachelb",5,3,0,"Control showed up at home today. Let my husband make the call and it was fine."),
      P("hope","Hope C.","hopec",null,0,0,null)]
 };
+/* Preview demo: these sample people have gone quiet, to show the automatic "hasn't checked in" alert */
+const QUIET = {chris:2, liz:2};
+const quietDays = b => b.pending||b.checked ? 0 : (QUIET[b.id]||0);
 /* Sample chat history for demo Forges */
 const SEED_CHAT = {
   "b:Iron Brothers":[["mike","Anybody up for coffee Saturday?"],["dave","I'm in. 7am at the usual spot?"],["sam","I'll try. Rough week."],["dave","Brother, we're coming to get you if you don't show. Praying for you."]],
@@ -724,7 +727,7 @@ setInterval(checkIdle,15000);
 function switcher(){
   if(!S.forges.length) return "";
   return `<div class="switch">${S.forges.map((f,i)=>`<button class="${i===S.cur?'on':''}" data-a="switch" data-i="${i}">${esc(f.name)}</button>`).join("")}
-    <button class="add" data-a="newforge">+ Start or join</button></div>`;
+    <button class="add" data-a="create">+ Start a Forge</button></div>`;
 }
 function vForge(){
   const w=W();
@@ -734,7 +737,7 @@ function vForge(){
       <h2 class="gold" style="font-size:1.4rem">You're not in a Forge yet</h2>
       <p class="small muted" style="margin:6px 0 14px">A ${w.side} Forge is 4–6 ${w.sibs} who build their plans, check in every day and keep each other honest. You can be in more than one — say, a Re:gen step group and a few close friends.</p>
       <button class="btn primary block" data-a="create">Start a ${w.side} Forge</button>
-      <button class="btn ghost block" style="margin-top:8px" data-a="join">Join with a code</button>
+      <div class="tiny muted" style="margin-top:8px">Invited to someone else's Forge? It shows up here once you accept the invite.</div>
     </div>
     <div class="card"><div class="label">While you wait</div>
       <p class="small" style="margin-top:6px">You can build your plan now. It'll be ready to share when your Forge comes together.</p>
@@ -744,6 +747,9 @@ function vForge(){
   ${pend.length?`<div class="alert"><div class="ic">⏳</div><div><b>Waiting on ${pend.length} ${pend.length>1?w.sibs:w.sib} to accept.</b>
     <div class="small muted" style="margin:2px 0 8px">${pend.map(m=>esc(first(m.name))).join(", ")} ${pend.length>1?'have':'has'} an invite and must agree to the covenant to join.</div>
     <button class="btn sm ghost" data-a="acceptall">Demo: they accept</button></div></div>`:''}
+  ${MEM().filter(b=>quietDays(b)>=2).map(b=>`<div class="alert"><div class="ic">⏰</div><div><b>${esc(first(b.name))} hasn't checked in for ${quietDays(b)} days.</b>
+    <div class="small muted" style="margin:2px 0 8px">Might be a good time to reach out. <span class="tiny">(The Forge sends this automatically after 2 quiet days.)</span></div>
+    <div class="row"><button class="btn sm primary" data-a="call" data-id="${b.id}">📞 Call ${esc(first(b.name))}</button><button class="btn sm ghost" data-a="dm" data-id="${b.id}">💬 Message</button></div></div></div>`).join("")}
   ${hot.map(b=>`<div class="alert"><div class="ic">🔥</div><div><b>${esc(first(b.name))}'s fire has run hot ${b.hotDays} days in a row.</b>
     <div class="small muted" style="margin:2px 0 8px">Don't wait for ${w.him} to ask. Reach out today.</div>
     <div class="row"><button class="btn sm primary" data-a="call" data-id="${b.id}">📞 Call ${esc(first(b.name))}</button><button class="btn sm ghost" data-a="dm" data-id="${b.id}">💬 Message</button></div></div></div>`).join("")}
@@ -770,7 +776,7 @@ function vForge(){
     ${MEM().map(b=>`
     <div class="bro"><div class="av ${!b.pending&&b.checked?'on':''}">${esc(b.name[0])}</div>
       <div class="info"><div class="name">${esc(b.name)} <span class="tiny muted">${b.invite?"(email/phone invite)":"@"+esc(b.handle)}</span></div>
-        <div class="tiny muted">${b.pending?'Invite sent':b.checked?`${flames(b.fire)} &nbsp;fire ${b.fire}/10 · ${b.streak}-day streak`:'Hasn\'t checked in today'}</div></div>
+        <div class="tiny muted">${b.pending?'Invite sent':b.checked?`${flames(b.fire)} &nbsp;fire ${b.fire}/10 · ${b.streak}-day streak`:quietDays(b)?`Hasn't checked in for ${quietDays(b)} days`:'Hasn\'t checked in today'}</div></div>
       ${b.pending?'<span class="chip">Pending</span>':b.checked?(b.fire>=7?'<span class="chip hot">Hot</span>':'<span class="chip ok">✓ In</span>')
                   :`<button class="btn sm ghost" data-a="nudge" data-id="${b.id}">Nudge</button>`}
       ${!b.pending?`<button class="iconbtn" style="width:32px;height:32px;margin-left:6px" data-a="dm" data-id="${b.id}" aria-label="Message"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>`:''}
@@ -781,8 +787,6 @@ function vForge(){
   ${M.length?`<div class="card"><div class="label">This week</div><div class="small" style="margin-top:6px">${weekSummary()}</div></div>`:''}
 
   <div class="card">
-    <div class="label">Forge code</div>
-    <div class="invite">${esc(f.code)}</div>
     <div class="row"><button class="btn sm ghost" style="flex:1" data-a="covenantview">Our covenant</button><button class="btn sm ghost" style="flex:1" data-a="pastor">${S.pastor.name?esc(S.pastor.name):'Add '+(S.user.side==='s'?'a leader':'a pastor')}</button></div>
     <div class="tiny muted" style="margin-top:8px">Only ${w.sibs} with a Forge account can join a ${w.side} Forge.</div>
     <button class="tiny muted" style="margin-top:10px;text-decoration:underline" data-a="leave">Leave this Forge</button>
@@ -835,7 +839,7 @@ function openCreate(addOnly){
     <div class="tiny muted" style="margin-top:6px">For privacy, nobody can browse who's on the Forge. Type their exact username, or their email or phone to send an invite. They have to accept before they're in.</div>
     <div id="results">${result}</div>
     <div class="label" style="margin-top:14px">Sample ${w.sibs} for testing</div>
-    <div class="tiny muted" style="margin-bottom:4px">Preview only: these are made-up people so you can try it out. Tap Add. The real app won't show a list like this.</div>
+    <div class="tiny muted" style="margin-bottom:4px">Preview only: these are made-up people so you can try it out. Tap Add. The real app won't show a list like this. Add ${S.user.side==='s'?'Liz':'Chris'} to see the alert your Forge gets when someone goes 2 days without checking in.</div>
     ${DIRECTORY[S.user.side].filter(p=>!(addOnly&&inForge.find(m=>m.id===p.id))).map(p=>`<div class="member"><div class="av">${esc(p.name[0])}</div><div class="h"><b>${esc(p.name)}</b> <span class="tiny muted">@${esc(p.handle)}</span></div>
       ${PICK.includes(p.id)?`<button class="btn sm primary" data-a="unpick" data-id="${p.id}">✓ Added</button>`:`<button class="btn sm ghost" data-a="pick" data-id="${p.id}">Add</button>`}</div>`).join("")}
     ${picked.length?`<div class="label" style="margin-top:14px">Requests to send</div>${picked.map(p=>`<div class="member"><div class="av">${p.invite?'✉':esc(p.name[0])}</div><div class="h"><b>${esc(p.name)}</b> <span class="tiny muted">${p.invite?'invite':'@'+esc(p.handle)}</span></div><button class="x" data-a="unpick" data-id="${esc(p.id)}">✕</button></div>`).join("")}`:''}
@@ -881,7 +885,7 @@ const newForge = (name,members) => {
 function vToday(){
   const w=W(), M=active();
   if(!F()||!M.length) return `${switcher()}<div class="card rivets" style="text-align:center"><h2 class="gold">No one here yet</h2>
-    <p class="small muted" style="margin:6px 0 12px">The daily question is answered together. Start or join a Forge first.</p><button class="btn primary block" data-go="forge">Go to my Forge</button></div>`;
+    <p class="small muted" style="margin:6px 0 12px">The daily question is answered together. Start a Forge first.</p><button class="btn primary block" data-go="forge">Go to my Forge</button></div>`;
   const f=F(), locked=!f.myAns;
   return `${switcher()}
   <div class="card rivets">
@@ -908,7 +912,7 @@ let THREAD="all";
 function vChat(){
   const w=W();
   if(!F()) return `<div class="card rivets" style="text-align:center"><h2 class="gold">No Forge yet</h2>
-    <p class="small muted" style="margin:6px 0 12px">Chat happens inside a Forge. Start or join one first.</p><button class="btn primary block" data-go="forge">Go to my Forge</button></div>`;
+    <p class="small muted" style="margin:6px 0 12px">Chat happens inside a Forge. Start one first.</p><button class="btn primary block" data-go="forge">Go to my Forge</button></div>`;
   const f=F(); f.threads=f.threads||{all:[]};
   const M=active(); if(THREAD!=="all"&&!M.find(m=>m.id===THREAD)) THREAD="all";
   const msgs=f.threads[THREAD]||[];
@@ -1235,7 +1239,7 @@ document.addEventListener("click",e=>{
     case "fbsend": sendFeedback(); break;
     case "openchat": if(VIEW==="chat"){go("forge");} else {go("chat");} break;
     case "dm": THREAD=id; go("chat"); break;
-    case "newforge": openStartOrJoin(); break;
+    case "newforge": PICK=[]; PICK.fname=""; SEARCH=""; openCreate(false); break;
     case "create": PICK=[]; PICK.fname=""; SEARCH=""; openCreate(false); break;
     case "addmore": PICK=[]; SEARCH=""; openCreate(true); break;
     case "pick": {const adding=!$("#fname"); if((adding?MEM().length:0)+PICK.length>=5){toast("A Forge tops out at 6 people");break;} const typed=!!SEARCH.trim(), sc=$("#sheet").scrollTop; PICK.push(id); SEARCH=""; openCreate(adding); $("#sheet").scrollTop=sc; if(typed) setTimeout(()=>$("#fsearch")?.focus(),0); break;}
