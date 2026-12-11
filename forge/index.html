@@ -305,6 +305,17 @@ body.sis{background:radial-gradient(ellipse at 50% 110%,rgba(255,61,142,.22),tra
 .msg .tm{font-size:.66rem;color:var(--dim);margin-top:3px;text-align:right}
 .msg.me{align-self:flex-end;background:linear-gradient(180deg,rgba(255,166,43,.22),rgba(255,106,26,.14));border-color:rgba(255,166,43,.35)}
 .sis .msg.me{background:linear-gradient(180deg,rgba(255,122,179,.22),rgba(255,61,142,.14));border-color:rgba(255,122,179,.35)}
+.msg.vmsg{max-width:86%}
+.msg.vmsg .verse{margin-top:2px}
+.msg.vmsg .vlinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:.74rem}
+.msg.vmsg .vlinks a{color:var(--tan);text-decoration:underline}
+.sis .msg.vmsg .vlinks a{color:#e8a9c6}
+.vbtn{flex:0 0 auto;width:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#1d1a17;color:var(--tan);font-size:1.15rem;display:grid;place-items:center}
+.sis .vbtn{color:#e8a9c6}
+.vres{border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-top:8px;background:#161412}
+.vres .row{margin-top:8px}
+.vtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vtags button{font-size:.78rem;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:#1d1a17;color:var(--text,#eee)}
 .msg.sys{align-self:center;background:none;border:0;color:var(--dim);font-size:.78rem;text-align:center}
 .composer{position:sticky;bottom:150px;display:flex;gap:8px;padding:10px 0 4px;background:linear-gradient(180deg,transparent,#100f0e 30%)}
 .composer textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:10px 12px}
@@ -361,7 +372,7 @@ nav button,nav .navlink{font-size:.66rem!important;letter-spacing:.05em!importan
 nav .navlink{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--dim);font-family:'Barlow Condensed';font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
 nav .navlink svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
 </style>
-<meta name="forge-build" content="20261211091725">
+<meta name="forge-build" content="20261211092952">
 <script>/* auto-update: reload when a newer build is live */(function(){var M=document.querySelector('meta[name="forge-build"]');if(!M)return;var cur=M.content,busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/name="forge-build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k='forge-build-tried';try{if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1])}catch(e){}var q=new URLSearchParams(location.search);q.delete('vchk');q.set('r',m[1]);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(function(){}).then(function(){busy=0})}chk();document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});addEventListener('pageshow',function(e){if(e.persisted)chk()});})();</script>
 </head>
 <body>
@@ -926,21 +937,91 @@ function vChat(){
   <div class="priv">${THREAD==='all'?`🔒 Only the ${M.length+1} people in ${esc(f.name)} can see this.`:`🔒 Private between you and ${esc(first(name(THREAD)))}.`}</div>
   <div class="msgs" id="msgs">
     ${msgs.length?msgs.map(m=>m.from==="sys"?`<div class="msg sys">${esc(m.text)}</div>`
+      :m.verse?`<div class="msg vmsg ${m.from==='me'?'me':''}">${m.from!=='me'&&THREAD==='all'?`<div class="who">${esc(first(name(m.from)))}</div>`:''}${m.verse.text?`<div class="verse">${esc(m.verse.text)}<cite>${esc(m.verse.ref)} (ESV)</cite></div>`:`<div class="small">📖 <b>${esc(m.verse.ref)}</b> (ESV)</div>`}${vLinksHTML(m.verse.ref)}<div class="tm">${tm(m.t)}</div></div>`
       :`<div class="msg ${m.from==='me'?'me':''}">${m.from!=='me'&&THREAD==='all'?`<div class="who">${esc(first(name(m.from)))}</div>`:''}${esc(m.text)}<div class="tm">${tm(m.t)}</div></div>`).join("")
       :`<div class="msg sys">No messages yet. Say something, ${w.sib}.</div>`}
   </div>
-  <div class="composer"><textarea id="chatin" rows="1" placeholder="Message ${THREAD==='all'?esc(f.name):esc(first(name(THREAD)))}…"></textarea>
+  <div class="composer"><button class="vbtn" data-a="verse" aria-label="Send a verse" title="Send a verse">📖</button><textarea id="chatin" rows="1" placeholder="Message ${THREAD==='all'?esc(f.name):esc(first(name(THREAD)))}…"></textarea>
     <button class="btn primary" data-a="send">Send</button></div>`;
+}
+/* ----- Scripture in chat (preview) -----
+   Preview: a small built-in set of ESV verses with text. Any other reference can be sent
+   with links to read it on YouVersion / ESV.org. The real app will search the whole ESV
+   through Crossway's ESV API (searches never logged). */
+const BOOKS=[["Genesis","GEN"],["Exodus","EXO"],["Leviticus","LEV"],["Numbers","NUM"],["Deuteronomy","DEU"],["Joshua","JOS"],["Judges","JDG"],["Ruth","RUT"],["1 Samuel","1SA"],["2 Samuel","2SA"],["1 Kings","1KI"],["2 Kings","2KI"],["1 Chronicles","1CH"],["2 Chronicles","2CH"],["Ezra","EZR"],["Nehemiah","NEH"],["Esther","EST"],["Job","JOB"],["Psalm","PSA"],["Proverbs","PRO"],["Ecclesiastes","ECC"],["Song of Solomon","SNG"],["Isaiah","ISA"],["Jeremiah","JER"],["Lamentations","LAM"],["Ezekiel","EZK"],["Daniel","DAN"],["Hosea","HOS"],["Joel","JOL"],["Amos","AMO"],["Obadiah","OBA"],["Jonah","JON"],["Micah","MIC"],["Nahum","NAM"],["Habakkuk","HAB"],["Zephaniah","ZEP"],["Haggai","HAG"],["Zechariah","ZEC"],["Malachi","MAL"],["Matthew","MAT"],["Mark","MRK"],["Luke","LUK"],["John","JHN"],["Acts","ACT"],["Romans","ROM"],["1 Corinthians","1CO"],["2 Corinthians","2CO"],["Galatians","GAL"],["Ephesians","EPH"],["Philippians","PHP"],["Colossians","COL"],["1 Thessalonians","1TH"],["2 Thessalonians","2TH"],["1 Timothy","1TI"],["2 Timothy","2TI"],["Titus","TIT"],["Philemon","PHM"],["Hebrews","HEB"],["James","JAS"],["1 Peter","1PE"],["2 Peter","2PE"],["1 John","1JN"],["2 John","2JN"],["3 John","3JN"],["Jude","JUD"],["Revelation","REV"]];
+const BOOK_ALIAS={ps:"Psalm",psa:"Psalm",psalms:"Psalm",jn:"John",jhn:"John",mt:"Matthew",mk:"Mark",lk:"Luke",prov:"Proverbs",pr:"Proverbs",phil:"Philippians",php:"Philippians",philem:"Philemon",song:"Song of Solomon",songofsongs:"Song of Solomon",rev:"Revelation",revelations:"Revelation",jas:"James",jm:"James",judg:"Judges",eccl:"Ecclesiastes",ezek:"Ezekiel"};
+const bnorm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,"");
+function findBook(x){
+  const n=bnorm(x); if(!n) return null;
+  if(BOOK_ALIAS[n]) return BOOKS.find(b=>b[0]===BOOK_ALIAS[n]);
+  return BOOKS.find(b=>bnorm(b[0])===n) || BOOKS.find(b=>bnorm(b[0]).startsWith(n)&&n.length>=2) || null;
+}
+function parseRef(q){
+  const m=String(q).trim().match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z .]*?)\s*(\d+)(?:\s*:\s*(\d+)(?:\s*[-–]\s*(\d+))?)?\s*$/);
+  if(!m) return null; const b=findBook(m[1]); if(!b) return null;
+  const ch=+m[2], v1=m[3]?+m[3]:null, v2=m[4]?+m[4]:null;
+  const ref=b[0]+" "+ch+(v1?":"+v1+(v2?"–"+v2:""):"");
+  const usfm=b[1]+"."+ch+(v1?"."+v1+(v2?"-"+v2:""):"");
+  return {ref,usfm};
+}
+const VTAGS={"Job 31:1":"lust purity eyes porn sexual","1 Corinthians 10:13":"temptation escape faithful","Ephesians 5:18":"drinking alcohol drunk spirit",
+  "James 1:19–20":"anger listen slow","James 4:6":"pride humble grace","Proverbs 3:5":"trust control understanding","Philippians 4:6":"anxiety worry prayer peace",
+  "Psalm 42:11":"depression hope downcast sad","Galatians 1:10":"approval people-pleasing codependency","Romans 8:1":"shame condemnation guilt grace",
+  "Romans 12:18":"conflict peace relationships","2 Corinthians 10:5":"thoughts lies mind captive","Psalm 139:14":"identity worth body image",
+  "Psalm 34:18":"grief broken hurt","Isaiah 41:10":"fear strength help","Proverbs 28:13":"confession hiding mercy secrets","Proverbs 27:17":"iron sharpen brothers sisters friends accountability"};
+function verseList(){
+  const seen={}, out=[];
+  Object.values(STRUGGLES).forEach(st=>{ const v=st.verse; if(!v) return; const r=v.ref.replace(/\s*\(ESV\)\s*$/,""); if(seen[r]) return; seen[r]=1;
+    out.push({ref:r,text:v.text,tags:(VTAGS[r]||"")+" "+String(st.label||"").toLowerCase()}); });
+  if(!seen["Proverbs 27:17"]) out.push({ref:"Proverbs 27:17",text:"Iron sharpens iron, and one man sharpens another.",tags:VTAGS["Proverbs 27:17"]});
+  return out;
+}
+function usfmFor(ref){ const p=parseRef(ref); return p?p.usfm:null; }
+function vLinksHTML(ref){
+  const u=usfmFor(ref); if(!u) return "";
+  const esv="https://www.esv.org/"+ref.replace("–","-").replace(/ /g,"+")+"/";
+  return `<div class="vlinks"><a href="https://www.bible.com/bible/59/${u}.ESV" target="_blank" rel="noopener">YouVersion ↗</a><a href="${esv}" target="_blank" rel="noopener">ESV.org ↗</a></div>`;
+}
+let VQ="", VFOUND=[];
+function verseResults(){
+  const q=VQ.trim(), ql=q.toLowerCase(), L=verseList(), w=W();
+  if(!q) return `<div class="tiny muted" style="margin-top:10px">Try a topic:</div><div class="vtags">${["temptation","anger","anxiety","shame","pride","fear","hope","confession","drinking","identity"].map(t=>`<button data-a="vtag" data-v="${t}">${t}</button>`).join("")}</div>
+    <div class="tiny muted" style="margin-top:12px">Or type a reference, like <b>John 3:16</b> or <b>Ps 51:10</b>.</div>`;
+  const pr=parseRef(q);
+  let hits=L.filter(v=>v.ref.toLowerCase().includes(ql)||v.tags.includes(ql)||v.text.toLowerCase().includes(ql));
+  if(pr){ const ex=L.filter(v=>v.ref===pr.ref); if(ex.length) hits=ex; }
+  VFOUND=hits.slice(0,8).map(v=>({ref:v.ref,text:v.text}));
+  if(pr&&!hits.length) VFOUND=[{ref:pr.ref,text:null}];
+  if(!VFOUND.length) return `<div class="small muted" style="margin-top:12px">No verses for "${esc(q)}" in the preview set. Try another topic, or type a reference like John 3:16.</div>`;
+  return VFOUND.map((v,i)=>`<div class="vres">${v.text?`<div class="verse" style="margin-top:0">${esc(v.text)}<cite>${esc(v.ref)} (ESV)</cite></div>`
+      :`<div class="small"><b>${esc(v.ref)}</b> (ESV)</div><div class="tiny muted" style="margin-top:4px">Preview only has a small set of verses with text. This one sends as a link your ${w.sibs} can tap to read. The real app will show the full ESV text.</div>`}
+    <div class="row"><button class="btn sm primary" data-a="vsend" data-i="${i}">Send to chat</button></div></div>`).join("");
+}
+function openVerse(){
+  VQ=""; const w=W();
+  $("#sheet").innerHTML=`<div class="row between"><h2 class="gold" style="font-size:1.3rem">📖 Send a verse</h2><button class="x" data-a="close">✕</button></div>
+    <input type="text" id="vq" data-a="vsearch" placeholder="Search a topic or reference (John 3:16)" autocomplete="off" style="margin-top:10px">
+    <div id="vresults">${verseResults()}</div>
+    <div class="tiny muted" style="margin-top:14px">Preview: a small built-in set of ESV verses. The real app will search the whole ESV. Your searches are never saved.</div>
+    <div class="tiny muted" style="margin-top:6px">Scripture quotations are from the ESV® Bible, © 2001 by Crossway. <a href="https://www.esv.org" target="_blank" rel="noopener" style="text-decoration:underline;color:inherit">esv.org</a></div>`;
+  $("#scrim").classList.add("show");
+}
+function sendVerse(i){
+  const v=VFOUND[i]; if(!v) return; closeSheet();
+  pushMine({from:"me",verse:{ref:v.ref,text:v.text},text:"",t:Date.now()}, ["Amen. Needed that today.","Thank you. Holding on to that one.","Writing that one down."]);
+}
+function pushMine(msg, extraReplies){
+  const f=F(), th=THREAD, w=W(); f.threads[th]=f.threads[th]||[];
+  f.threads[th].push(msg); save(); renderAll(); scrollChat();
+  if(msg.text&&CRISIS_WORDS.test(msg.text)){ openHelp(true); return; }
+  const pool=th==="all"?active().filter(m=>m.checked):active().filter(m=>m.id===th);
+  if(pool.length) setTimeout(()=>{ const who=pool[Math.floor(Math.random()*pool.length)], R=extraReplies||REPLIES[S.user.side];
+    f.threads[th].push({from:who.id,text:R[Math.floor(Math.random()*R.length)],t:Date.now()}); save();
+    if(VIEW==="chat"&&THREAD===th){ renderAll(); scrollChat(); } else renderAll(); }, 1600);
 }
 function sendChat(){
   const box=$("#chatin"), v=(box.value||"").trim(); if(!v) return;
-  const f=F(), th=THREAD, w=W(); f.threads[th]=f.threads[th]||[];
-  f.threads[th].push({from:"me",text:v,t:Date.now()}); save(); renderAll(); scrollChat();
-  if(CRISIS_WORDS.test(v)){ openHelp(true); return; }
-  const pool=th==="all"?active().filter(m=>m.checked):active().filter(m=>m.id===th);
-  if(pool.length) setTimeout(()=>{ const who=pool[Math.floor(Math.random()*pool.length)], R=REPLIES[S.user.side];
-    f.threads[th].push({from:who.id,text:R[Math.floor(Math.random()*R.length)],t:Date.now()}); save();
-    if(VIEW==="chat"&&THREAD===th){ renderAll(); scrollChat(); } else renderAll(); }, 1600);
+  pushMine({from:"me",text:v,t:Date.now()});
 }
 function unread(){ let n=0; S.forges.forEach(f=>{ const seen=f.seen||0; Object.values(f.threads||{}).forEach(th=>th.forEach(m=>{ if(m.from!=="me"&&m.from!=="sys"&&m.t>seen) n++; })); }); return n; }
 function scrollChat(){ const m=$("#msgs"); if(m) window.scrollTo(0,document.body.scrollHeight); }
@@ -1234,6 +1315,9 @@ document.addEventListener("click",e=>{
     case "switch": S.cur=+t.dataset.i; THREAD="all"; save(); renderAll(); if(VIEW==="chat") scrollChat(); break;
     case "thread": THREAD=id; renderAll(); scrollChat(); break;
     case "send": sendChat(); break;
+    case "verse": openVerse(); setTimeout(()=>$("#vq")?.focus(),50); break;
+    case "vtag": VQ=t.dataset.v; $("#vq").value=VQ; $("#vresults").innerHTML=verseResults(); break;
+    case "vsend": sendVerse(+t.dataset.i); break;
     case "feedback": if(!FB.text) FB.screen=currentScreen(); if($("#scrim").classList.contains("show")&&$("#sheet").textContent.includes("I'm in the fire")) FB.screen="I'm in the fire"; openFeedback(); break;
     case "fbtype": syncFB(); FB.type=t.dataset.v; openFeedback(); break;
     case "fbsend": sendFeedback(); break;
@@ -1318,6 +1402,7 @@ document.addEventListener("input",e=>{
   if(a==="editesc"){S.plan.escape=t.value; save();}
   if(a==="editfree"){S.plan.free=t.value; save();}
   if(a==="editnotes"){S.plan.notes=t.value; save();}
+  if(a==="vsearch"){VQ=t.value; $("#vresults").innerHTML=verseResults();}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
